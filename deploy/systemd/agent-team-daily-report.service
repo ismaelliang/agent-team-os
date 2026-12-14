@@ -1,0 +1,12 @@
+[Unit]
+Description=Agent Team daily report (collect facts -> reporter -> Feishu)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=lyc
+WorkingDirectory=/home/lyc/ai-usage/agent-team
+ExecStart=/home/lyc/miniconda3/envs/qt2026/bin/python scripts/run_report.py --project qt-snapshot-recorder --period day --send-feishu
+StandardOutput=journal
+StandardError=journal

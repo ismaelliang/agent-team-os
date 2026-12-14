@@ -1,0 +1,503 @@
+#!/usr/bin/env python3
+"""Collect deterministic facts for daily/weekly/monthly reports.
+
+Reads (read-only):
+  - GitHub: merged/open PRs, reviews, check-runs, releases, commits, team PRs
+  - local product repo: branch/head/commits/status
+  - team repo: tasks, reports, reviews, agent runs (runs/*.json), bus messages
+  - Feishu group messages in the period (context only)
+
+Writes: runs/reports/REPORT-<period>-<date>.facts.json
+Platform errors fail closed; Feishu context errors are recorded, not fabricated.
+
+Usage:
+  python scripts/collect_report_facts.py --project qt-snapshot-recorder --period day
+  python scripts/collect_report_facts.py --project qt-snapshot-recorder --period day --date 2026-12-14
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+import requests
+import yaml
+
+TZ = timezone(timedelta(hours=8))
+ROOT = Path(__file__).resolve().parents[1]
+RUNS_DIR = ROOT / "runs" / "reports"
+API = "https://api.github.com"
+
+
+def load_env() -> None:
+    path = ROOT / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def gh_token() -> str:
+    env = os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
+    if env:
+        return env
+    cred = Path.home() / ".git-credentials"
+    if cred.exists():
+        u = urlparse(cred.read_text(encoding="utf-8").strip())
+        if u.password and "github" in (u.hostname or ""):
+            return u.password
+    sys.exit("no GitHub token: set GH_TOKEN or ~/.git-credentials")
+
+
+def gh_get(session: requests.Session, path: str, params: dict | None = None):
+    resp = session.get(API + path, params=params, timeout=30)
+    if resp.status_code >= 400:
+        raise RuntimeError(f"GitHub API {resp.status_code} {path}: {resp.text[:500]}")
+    return resp.json()
+
+
+def parse_dt(value: str) -> datetime:
+    dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def in_period(value: str, start: datetime, end: datetime) -> bool:
+    try:
+        dt = parse_dt(value)
+    except Exception:
+        return False
+    return start <= dt.astimezone(TZ) < end
+
+
+def period_bounds(period: str, date_str: str) -> tuple[datetime, datetime]:
+    d = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=TZ)
+    if period == "day":
+        return d, d + timedelta(days=1)
+    if period == "week":
+        start = d - timedelta(days=d.weekday())
+        return start, start + timedelta(days=7)
+    if period == "month":
+        start = d.replace(day=1)
+        end = (start + timedelta(days=32)).replace(day=1)
+        return start, end
+    raise SystemExit(f"unknown period: {period}")
+
+
+def reviews_for(session: requests.Session, repo: str, number: int) -> list[dict]:
+    data = gh_get(session, f"/repos/{repo}/pulls/{number}/reviews", {"per_page": 100})
+    latest: dict[str, dict] = {}
+    for r in data:
+        user = (r.get("user") or {}).get("login") or "unknown"
+        latest[user] = {
+            "user": user,
+            "state": (r.get("state") or "").upper(),
+            "submitted_at": r.get("submitted_at"),
+            "html_url": r.get("html_url"),
+        }
+    return list(latest.values())
+
+
+def checks_for(session: requests.Session, repo: str, sha: str) -> list[dict]:
+    if not sha:
+        return []
+    data = gh_get(session, f"/repos/{repo}/commits/{sha}/check-runs", {"per_page": 100})
+    return [
+        {
+            "name": r.get("name"),
+            "status": r.get("status"),
+            "conclusion": r.get("conclusion"),
+            "html_url": r.get("html_url"),
+        }
+        for r in (data.get("check_runs") or [])
+    ]
+
+
+def pr_summary(session: requests.Session, repo: str, pr: dict, detail: bool = False) -> dict:
+    if detail:
+        pr = gh_get(session, f"/repos/{repo}/pulls/{pr['number']}")
+    head = pr.get("head") or {}
+    base = pr.get("base") or {}
+    return {
+        "number": pr.get("number"),
+        "title": pr.get("title"),
+        "html_url": pr.get("html_url"),
+        "state": pr.get("state"),
+        "merged": pr.get("merged"),
+        "merged_at": pr.get("merged_at"),
+        "merged_by": (pr.get("merged_by") or {}).get("login"),
+        "merge_commit_sha": pr.get("merge_commit_sha"),
+        "base": base.get("ref"),
+        "head": head.get("ref"),
+        "head_sha": head.get("sha"),
+        "labels": [x.get("name") for x in (pr.get("labels") or [])],
+        "additions": pr.get("additions"),
+        "deletions": pr.get("deletions"),
+        "changed_files": pr.get("changed_files"),
+        "created_at": pr.get("created_at"),
+        "updated_at": pr.get("updated_at"),
+        "reviews": reviews_for(session, repo, pr["number"]),
+        "checks": checks_for(session, repo, head.get("sha") or ""),
+    }
+
+
+def collect_repo_prs(session: requests.Session, repo: str, start: datetime, end: datetime) -> dict:
+    closed = gh_get(
+        session,
+        f"/repos/{repo}/pulls",
+        {"state": "closed", "sort": "updated", "direction": "desc", "per_page": 100},
+    )
+    merged = [
+        pr_summary(session, repo, pr, detail=True)
+        for pr in closed
+        if pr.get("merged_at") and in_period(pr["merged_at"], start, end)
+    ]
+    opened = gh_get(session, f"/repos/{repo}/pulls", {"state": "open", "per_page": 100})
+    open_prs = [pr_summary(session, repo, pr) for pr in opened]
+    return {"merged_prs": merged, "open_prs": open_prs}
+
+
+def collect_product_github(
+    session: requests.Session, repo: str, start: datetime, end: datetime, default_branch: str
+) -> dict:
+    data = collect_repo_prs(session, repo, start, end)
+    releases = gh_get(session, f"/repos/{repo}/releases", {"per_page": 30})
+    data["releases"] = [
+        {
+            "tag_name": r.get("tag_name"),
+            "name": r.get("name"),
+            "created_at": r.get("created_at"),
+            "published_at": r.get("published_at"),
+            "html_url": r.get("html_url"),
+        }
+        for r in releases
+        if r.get("created_at") and in_period(r["created_at"], start, end)
+    ]
+    commits = gh_get(
+        session,
+        f"/repos/{repo}/commits",
+        {
+            "sha": default_branch,
+            "since": start.isoformat(),
+            "until": end.isoformat(),
+            "per_page": 100,
+        },
+    )
+    data["commits"] = [
+        {
+            "sha": c.get("sha"),
+            "message": ((c.get("commit") or {}).get("message") or "").splitlines()[0],
+            "author": (c.get("author") or {}).get("login")
+            or ((c.get("commit") or {}).get("author") or {}).get("name"),
+            "date": ((c.get("commit") or {}).get("author") or {}).get("date"),
+            "html_url": c.get("html_url"),
+        }
+        for c in commits
+    ]
+    return data
+
+
+def git_out(args: list[str]) -> str:
+    proc = subprocess.run(["git", *args], text=True, capture_output=True)
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def collect_local(product_dir: Path, start: datetime, end: datetime) -> dict:
+    log = git_out(
+        [
+            "-C",
+            str(product_dir),
+            "log",
+            f"--since={start.isoformat()}",
+            f"--until={end.isoformat()}",
+            "--pretty=format:%H|%an|%ad|%s",
+            "--date=iso-strict",
+            "-n",
+            "100",
+        ]
+    )
+    commits = []
+    for line in log.splitlines():
+        parts = line.split("|", 3)
+        if len(parts) == 4:
+            commits.append({"sha": parts[0], "author": parts[1], "date": parts[2], "subject": parts[3]})
+    return {
+        "path": str(product_dir),
+        "branch": git_out(["-C", str(product_dir), "branch", "--show-current"]),
+        "head": git_out(["-C", str(product_dir), "rev-parse", "HEAD"]),
+        "status_short": git_out(["-C", str(product_dir), "status", "--short"]).splitlines()[:50],
+        "worktrees": git_out(["-C", str(product_dir), "worktree", "list"]).splitlines(),
+        "commits": commits,
+    }
+
+
+def collect_tasks(team_dir: Path) -> list[dict]:
+    out = []
+    for p in sorted((team_dir / "tasks").glob("*.md")):
+        text = p.read_text(encoding="utf-8")
+        title = next((ln.lstrip("# ").strip() for ln in text.splitlines() if ln.startswith("#")), p.stem)
+        def field(name: str) -> str | None:
+            m = re.search(rf"^{name}:\s*(.+)$", text, re.MULTILINE | re.IGNORECASE)
+            return m.group(1).strip() if m else None
+        out.append(
+            {
+                "path": str(p.relative_to(team_dir)),
+                "title": title,
+                "status": field("Status"),
+                "owner": field("Owner"),
+                "reviewer": field("Reviewer"),
+                "gate": field("Gate"),
+                "mtime": datetime.fromtimestamp(p.stat().st_mtime, TZ).isoformat(timespec="seconds"),
+            }
+        )
+    return out
+
+
+def collect_reports(team_dir: Path, start: datetime, end: datetime) -> dict:
+    out: dict[str, list[dict]] = {"gates": [], "reviews": [], "plans": []}
+    specs = [("gates", "reports/GATE-*.md"), ("reviews", "reviews/REVIEW-*.md"), ("plans", "reports/PLAN-*.md")]
+    for key, pattern in specs:
+        for p in sorted(team_dir.glob(pattern)):
+            mtime = datetime.fromtimestamp(p.stat().st_mtime, TZ)
+            if not (start <= mtime < end):
+                continue
+            text = p.read_text(encoding="utf-8")
+            first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+            out[key].append(
+                {"path": str(p.relative_to(team_dir)), "mtime": mtime.isoformat(timespec="seconds"), "heading": first[:160]}
+            )
+    return out
+
+
+def collect_runs(team_dir: Path, start: datetime, end: datetime) -> list[dict]:
+    out = []
+    for p in sorted((team_dir / "runs").glob("*.json")):
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        ts = rec.get("ts") or ""
+        try:
+            dt = datetime.strptime(ts, "%Y%m%d-%H%M%S").replace(tzinfo=TZ)
+        except Exception:
+            continue
+        if not (start <= dt < end):
+            continue
+        result = rec.get("result")
+        text = ""
+        if isinstance(result, dict):
+            text = str(result.get("result") or "")
+        out.append(
+            {
+                "path": str(p.relative_to(team_dir)),
+                "ts": dt.isoformat(timespec="seconds"),
+                "role": rec.get("role"),
+                "task": rec.get("task"),
+                "elapsed_s": rec.get("elapsed_s"),
+                "cost_usd": (result or {}).get("total_cost_usd") if isinstance(result, dict) else None,
+                "session_id": (result or {}).get("session_id") if isinstance(result, dict) else None,
+                "result_excerpt": text[:800],
+            }
+        )
+    return out
+
+
+def collect_bus(team_dir: Path, start: datetime, end: datetime) -> list[dict]:
+    path = team_dir / "bus" / "messages.jsonl"
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            msg = json.loads(line)
+        except Exception:
+            continue
+        ts = msg.get("ts")
+        if not ts:
+            continue
+        try:
+            if not (start <= parse_dt(ts).astimezone(TZ) < end):
+                continue
+        except Exception:
+            continue
+        out.append(
+            {
+                "ts": ts,
+                "sender": msg.get("sender"),
+                "recipients": msg.get("recipients"),
+                "type": msg.get("type"),
+                "task": msg.get("task"),
+                "body": str(msg.get("body") or "")[:300],
+            }
+        )
+    return out[-100:]
+
+
+def collect_feishu(chat_env: str, start: datetime, end: datetime) -> tuple[list[dict], str]:
+    import feishu_notify as fn
+
+    fn.load_env()
+    app_id = os.getenv("LARK_APP_ID")
+    secret = os.getenv("LARK_APP_SECRET")
+    chat = os.getenv(chat_env or "FEISHU_CHAT_ID")
+    if not (app_id and secret and chat):
+        return [], "missing Feishu env"
+    try:
+        token = fn.tenant_token(app_id, secret)
+        resp = requests.get(
+            "https://open.feishu.cn/open-apis/im/v1/messages",
+            headers={"Authorization": f"Bearer {token}"},
+            params={
+                "container_id_type": "chat",
+                "container_id": chat,
+                "sort_type": "ByCreateTimeDesc",
+                "page_size": 50,
+            },
+            timeout=30,
+        ).json()
+    except Exception as exc:  # noqa: BLE001
+        return [], f"feishu error: {exc}"
+    if resp.get("code") != 0:
+        return [], f"feishu code {resp.get('code')}: {resp.get('msg')}"
+    start_ms, end_ms = int(start.timestamp() * 1000), int(end.timestamp() * 1000)
+    out = []
+    for item in (resp.get("data") or {}).get("items") or []:
+        try:
+            ct = int(item.get("create_time") or 0)
+        except Exception:
+            continue
+        if not (start_ms <= ct < end_ms):
+            continue
+        sender = item.get("sender") or {}
+        content = (item.get("body") or {}).get("content") or ""
+        try:
+            parsed = json.loads(content)
+            text = parsed.get("text") or parsed.get("title") or str(parsed)[:200]
+        except Exception:
+            text = content[:200]
+        out.append(
+            {
+                "create_time": datetime.fromtimestamp(ct / 1000, TZ).isoformat(timespec="seconds"),
+                "message_id": item.get("message_id"),
+                "msg_type": item.get("msg_type"),
+                "sender_type": sender.get("id_type"),
+                "sender_id": sender.get("id"),
+                "text": str(text)[:300],
+            }
+        )
+    out.reverse()
+    return out, "ok"
+
+
+def main() -> int:
+    load_env()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--project", default="qt-snapshot-recorder")
+    parser.add_argument("--period", choices=["day", "week", "month"], default="day")
+    parser.add_argument("--date", default=None, help="YYYY-MM-DD (Asia/Shanghai)")
+    parser.add_argument("--projects-file", default=str(ROOT / "projects.yaml"))
+    parser.add_argument("--out", default=None)
+    parser.add_argument("--no-feishu", action="store_true")
+    args = parser.parse_args()
+
+    date_str = args.date or datetime.now(TZ).strftime("%Y-%m-%d")
+    start, end = period_bounds(args.period, date_str)
+
+    projects = yaml.safe_load(Path(args.projects_file).read_text(encoding="utf-8")) or {}
+    team_repo = projects.get("team_repo")
+    project = (projects.get("projects") or {}).get(args.project)
+    if not project:
+        sys.exit(f"project not found in projects.yaml: {args.project}")
+
+    product_dir = (ROOT / project.get("local_dir", "")).resolve()
+    token = gh_token()
+    session = requests.Session()
+    session.headers.update(
+        {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "agent-team-daily-report",
+        }
+    )
+
+    try:
+        github = collect_product_github(
+            session,
+            project["repo"],
+            start,
+            end,
+            project.get("default_branch", "develop"),
+        )
+        team_github = collect_repo_prs(session, team_repo, start, end) if team_repo else {}
+    except Exception as exc:  # noqa: BLE001
+        sys.exit(f"GitHub facts unavailable (fail closed): {exc}")
+
+    feishu_ctx: list[dict] = []
+    feishu_status = "skipped"
+    if not args.no_feishu:
+        feishu_ctx, feishu_status = collect_feishu(project.get("feishu_chat_env", "FEISHU_CHAT_ID"), start, end)
+
+    goal_files = []
+    for rel in project.get("goal_files") or []:
+        p = product_dir / rel
+        goal_files.append({"path": f"{project.get('local_dir')}/{rel}", "exists": p.exists(), "bytes": p.stat().st_size if p.exists() else 0})
+
+    facts = {
+        "generated_at": datetime.now(TZ).isoformat(timespec="seconds"),
+        "period": {"type": args.period, "date": date_str, "start": start.isoformat(), "end": end.isoformat()},
+        "project": {
+            "name": args.project,
+            "repo": project.get("repo"),
+            "team_repo": team_repo,
+            "local_dir": project.get("local_dir"),
+            "default_branch": project.get("default_branch"),
+            "release_branch": project.get("release_branch"),
+            "gates": project.get("gates"),
+            "ci_checks": project.get("ci_checks"),
+        },
+        "github": github,
+        "team_github": team_github,
+        "local_git": collect_local(product_dir, start, end),
+        "tasks": collect_tasks(ROOT),
+        "reports": collect_reports(ROOT, start, end),
+        "runs": collect_runs(ROOT, start, end),
+        "bus_context": collect_bus(ROOT, start, end),
+        "feishu_context": feishu_ctx,
+        "feishu_status": feishu_status,
+        "goal_files": goal_files,
+        "sources": {
+            "facts": "GitHub PR/merge/review/checks/release/commits + local git + tasks/gates/reviews",
+            "context": "Feishu messages + agent runs + bus messages (not approval facts)",
+            "approval_fact": "GitHub review/merge records only",
+        },
+    }
+
+    out = Path(args.out) if args.out else RUNS_DIR / f"REPORT-{args.period}-{date_str}.facts.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(facts, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"facts: {out}")
+    print(
+        f"merged_prs={len(github['merged_prs'])} open_prs={len(github['open_prs'])} "
+        f"releases={len(github['releases'])} commits={len(github['commits'])} "
+        f"team_merged={len(team_github.get('merged_prs', []))} "
+        f"tasks={len(facts['tasks'])} runs={len(facts['runs'])} "
+        f"feishu={len(feishu_ctx)} ({feishu_status})"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

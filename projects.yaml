@@ -1,0 +1,15 @@
+team_repo: ismaelliang/agent-team-os
+
+projects:
+  qt-snapshot-recorder:
+    repo: ismaelliang/qt-snapshot-recorder
+    local_dir: ../qt-snapshot-recorder
+    default_branch: develop
+    release_branch: main
+    feat_branch_prefix: feat/
+    gates: [G0, G1, G2, G3]
+    ci_checks: [ci, agent-review]
+    goal_files:
+      - docs/SPEC.md
+      - docs/process/T-002/G0-requirements.md
+    feishu_chat_env: FEISHU_CHAT_ID

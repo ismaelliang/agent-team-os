@@ -27,3 +27,6 @@
 - 跑角色：`scripts/run_agent.py --role ... --task ... --live`
 - GitHub 流程：`docs/GIT_WORKFLOW.md`
 - 飞书接入：`docs/FEISHU_SETUP.md`
+- 日报/周报/月报：`skills/daily-report/SKILL.md`
+- 项目注册：`projects.yaml`
+- 定时报告：`deploy/systemd/agent-team-daily-report.{service,timer}`

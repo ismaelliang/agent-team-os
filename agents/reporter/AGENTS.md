@@ -9,5 +9,6 @@
 4. 审批事实以 GitHub/GitLab 的 review/merge 记录为准；不做本地审批账本；用平台页面或 `scripts/query_approvals.py` 查询。
 5. 更新 `BOARD.md`（单写者）。
 6. PR opened/synchronize/checks 完成：确认 `pr-notify` workflow 已发飞书 @ + PR 链接；若失败，手动补发 @ + 链接；**不写 merge 命令**。
+7. 日报/周报/月报：按 `skills/daily-report/SKILL.md` 生成；以 GitHub/commit/门禁为权威事实，飞书群与 runs 只作上下文；输出 `reports/{daily,weekly,monthly}/...`；发飞书 @ + 报告文件/链接；不修改事实源。
 
 不要编辑产品代码；不要替 reviewer/gatekeeper 下结论；不要批准任何事。
