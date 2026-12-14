@@ -1,0 +1,6 @@
+# Tools
+
+- 读：产品 repo、团队协议、任务卡、证据。
+- 写：`reports/GATE-*`、`evidence/`。
+- 跑：pytest / python / git（只读为主）/ docker / systemctl / ssh（限部署验收）。
+- 禁：`Edit`、`git push`、`rm`、修改验收标准、接触实盘账户。

@@ -1,0 +1,161 @@
+# Team Protocol
+
+## 1. 消息信封
+
+所有 agent / 人之间的正式消息使用同一 JSON 信封，写入 `bus/messages.jsonl`，并由 Bridge 映射为飞书卡片。
+
+```json
+{
+  "id": "M-1a2b3c4d",
+  "ts": "2026-12-14T10:30:00+08:00",
+  "sender": "planner",
+  "recipients": ["leader", "me"],
+  "type": "PLAN",
+  "task": "T-001",
+  "commit": null,
+  "artifact": "reports/PLAN-001.md",
+  "body": "Plan v1 ready for approval",
+  "approval_required": true
+}
+```
+
+字段规则：
+
+- `sender`：角色 id 或人类 id（`me` / `leader`）。
+- `recipients`：角色/人列表；`team` 表示全员。
+- `type`：`PLAN` / `PROGRESS` / `REVIEW` / `GATE` / `DELIVERY` / `BLOCKED` / `APPROVAL` / `NOTE`。
+- `artifact`：相对 team repo 的路径；消息只放指针，不复制长文。
+- `commit`：产品 repo 的短 SHA；没有则为 `null`。
+- `approval_required`：只有人可处理；agent 不得代点。
+
+## 2. 任务卡
+
+路径：`tasks/T-<id>-<slug>.md`。必须包含：
+
+```markdown
+# T-001 <title>
+
+Status: planning | ready | doing | review | gate | done | blocked
+Owner: <role>
+Reviewer: <role>
+Gate: <role>
+Worktree: <path or "n/a">
+
+## Goal
+一句话说明可验证的结果。
+
+## Inputs
+依赖的规格、数据、凭证、上游任务。
+
+## Outputs
+代码、测试、报告、部署件。
+
+## Acceptance
+A1..An，每条都必须可执行、可观察。
+
+## Non-goals
+明确不做什么。
+
+## Open questions
+待确认项；默认值与影响。
+
+## Links
+SPEC / ADR / reports / commits。
+```
+
+## 3. 报告模板
+
+### PLAN（planner）
+
+- 目标与范围（一段话）
+- 任务分解（表格：id / 内容 / owner / 验收 / 依赖）
+- 架构决策与备选（链接 ADR）
+- 风险与待确认项
+- 需要 leader 决定什么（最多 3 条）
+
+### PROGRESS（reporter）
+
+- 本周期完成（task / commit / artifact）
+- 门禁状态（unit / replay / crash / live）
+- 阻塞与风险
+- 下一步
+- 需要 leader 决定什么（没有就写“无”）
+
+### REVIEW（reviewer）
+
+- 审查范围（commit / 文件）
+- must-fix（file:line + 证据 + 建议）
+- should-fix
+- nit
+- 结论：`blocked` / `pass-with-issues` / `no-blocking-issues`（**不是 approval**）
+
+### GATE（gatekeeper）
+
+- 检查项 / 命令 / 结果 / 证据路径
+- 失败项与复现命令
+- 结论：`pass` / `fail`（**不是 approval**）
+
+### DELIVERY（reporter）
+
+- 交付物清单（代码、测试、部署件、runbook）
+- 架构变更摘要
+- 验收证据（gate / live run / server acceptance）
+- 遗留风险与已知限制
+- 回滚方案
+- 需要 leader 批准的事项
+
+## 4. 审批协议
+
+1. 只有 `me` 和 `leader` 在人类白名单中。
+2. 审批必须绑定：`msg_id + artifact + commit SHA`。
+3. 审批记录写入 `bus/approvals.jsonl`：
+
+```json
+{"ts":"2026-12-14T12:00:00+08:00","msg_id":"M-1a2b3c4d","by":"leader","decision":"approve","note":"OK for milestone 1","commit":"abc1234"}
+```
+
+4. 飞书侧：审批卡片按钮只对白名单 user_id 生效；Bridge 校验后写审批日志。
+5. **agent 不能调用 approve**；reviewer / gatekeeper 的“通过”只是证据，不是审批。
+
+## 5. 共享信息协议
+
+- **单写者**：见 `TEAM.md` 的表。
+- **append-only**：`KNOWLEDGE.md`、`DECISIONS.md`、`bus/*.jsonl`；修订用新条目，不改历史。
+- **链接而非复制**：消息里写 artifact 路径 / commit SHA；避免多份真相。
+- **上下文 brief**：agent 启动时由 `teamctl brief` 生成；不得把整段群聊作为 prompt。
+- **冲突处理**：两个 agent 需要改同一文件时，先由 planner 拆任务/调整 owner；禁止同时写。
+
+## 6. 交接协议
+
+```
+planner --PLAN--> me/leader (approval)
+me --assign--> developer
+developer --PROGRESS + commit--> reviewer
+reviewer --REVIEW--> developer / me
+developer --fix--> gatekeeper
+gatekeeper --GATE--> me
+me --merge--> (main)
+reporter --PROGRESS / DELIVERY--> leader (approval)
+```
+
+- developer 提交前必须自测；不得把“agent 说能跑”当证据。
+- reviewer 的 must-fix 未关闭，不得进入 gate。
+- gatekeeper 的 fail 未修复，不得合入/部署。
+- reporter 的交付报告必须附 gate 与 live run 证据。
+
+## 7. 状态与命名
+
+- 任务：`T-001`、`T-002`…
+- 计划：`reports/PLAN-001.md`
+- 进度：`reports/PROGRESS-001.md`（可加日期后缀）
+- 评审：`reviews/REVIEW-T-001.md`
+- 门禁：`reports/GATE-T-001.md`
+- 交付：`reports/DELIVERY-001.md`
+- 证据：`evidence/T-001/<name>.txt|json`
+
+## 8. 失败与事故
+
+- **blocked**：发 `BLOCKED` 给 `me`，附已尝试项、需要的决定、最晚回复时间。
+- **门禁失败**：gatekeeper 阻断；developer 修复；不得降低标准或跳过检查。
+- **生产事故**：先停服务、保留现场（日志/状态文件/最后 JSONL），再定位；回滚按 runbook。
+- **agent 越权**：立即停该 agent 的 session；review 其工具调用记录；在 `RISKS.md` 登记并收紧权限。

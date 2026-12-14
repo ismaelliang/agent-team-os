@@ -1,0 +1,21 @@
+[Unit]
+Description=Agent Team Bridge (Feishu/Lark router for AI teammates)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agent
+Group=agent
+WorkingDirectory=/opt/agent-team
+EnvironmentFile=/etc/agent-team/bridge.env
+ExecStart=/opt/agent-team/.venv/bin/python -m agent_team_bridge.main serve --config /etc/agent-team/bridge.yaml
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

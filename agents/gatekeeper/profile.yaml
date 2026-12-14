@@ -1,0 +1,25 @@
+id: gatekeeper
+title: 门禁 / QA / 发布
+reports_to: me
+workdir: ../qt-snapshot-recorder
+model: inherit
+permission_mode: default
+allowed_tools:
+  - 'Read'
+  - 'Grep'
+  - 'Glob'
+  - 'Write'
+  - 'Bash(pytest:*)'
+  - 'Bash(python:*)'
+  - 'Bash(git:*)'
+  - 'Bash(docker:*)'
+  - 'Bash(systemctl:*)'
+  - 'Bash(ssh:*)'
+denied_tools:
+  - 'Edit'
+  - 'Bash(git push:*)'
+  - 'Bash(rm:*)'
+can_approve: false
+can_merge: false
+feishu_bot: gate-bot
+memory: agents/gatekeeper/MEMORY.md

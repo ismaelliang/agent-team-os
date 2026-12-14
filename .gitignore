@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+credential.yaml
+creds/
+*.pem
+*.key
+
+# runtime
+bus/
+runs/
+worktrees/
+logs/
+data/
+*.jsonl
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+bridge/.venv/
+
+# editor
+.DS_Store
+.idea/
+.vscode/

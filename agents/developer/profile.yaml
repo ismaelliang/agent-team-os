@@ -1,0 +1,24 @@
+id: developer
+title: 实现 / 自测
+reports_to: me
+workdir: ../qt-snapshot-recorder
+model: inherit
+permission_mode: acceptEdits
+allowed_tools:
+  - 'Read'
+  - 'Grep'
+  - 'Glob'
+  - 'Write'
+  - 'Edit'
+  - 'Bash(git:*)'
+  - 'Bash(pytest:*)'
+  - 'Bash(python:*)'
+  - 'Bash(ruff:*)'
+denied_tools:
+  - 'Bash(git push:*)'
+  - 'Bash(sudo:*)'
+  - 'Bash(ssh:*)'
+can_approve: false
+can_merge: false
+feishu_bot: dev-bot
+memory: agents/developer/MEMORY.md

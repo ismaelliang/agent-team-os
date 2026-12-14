@@ -1,0 +1,25 @@
+id: planner
+title: 规划 / 架构 / PM
+reports_to: leader
+workdir: ../qt-snapshot-recorder
+model: inherit
+permission_mode: acceptEdits
+allowed_tools:
+  - 'Read'
+  - 'Grep'
+  - 'Glob'
+  - 'Write'
+  - 'Edit'
+  - 'Bash(git log:*)'
+  - 'Bash(git diff:*)'
+  - 'Bash(git status:*)'
+  - 'Bash(python:*)'
+  - 'Bash(pytest:*)'
+denied_tools:
+  - 'Bash(git push:*)'
+  - 'Bash(rm:*)'
+  - 'Bash(sudo:*)'
+can_approve: false
+can_merge: false
+feishu_bot: planner-bot
+memory: agents/planner/MEMORY.md

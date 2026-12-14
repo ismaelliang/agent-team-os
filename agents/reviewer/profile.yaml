@@ -1,0 +1,23 @@
+id: reviewer
+title: 独立评审
+reports_to: me
+workdir: ../qt-snapshot-recorder
+model: inherit
+permission_mode: acceptEdits
+allowed_tools:
+  - 'Read'
+  - 'Grep'
+  - 'Glob'
+  - 'Write'
+  - 'Bash(git diff:*)'
+  - 'Bash(git log:*)'
+  - 'Bash(git status:*)'
+denied_tools:
+  - 'Edit'
+  - 'Bash(git push:*)'
+  - 'Bash(pytest:*)'
+  - 'Bash(sudo:*)'
+can_approve: false
+can_merge: false
+feishu_bot: review-bot
+memory: agents/reviewer/MEMORY.md

@@ -1,0 +1,24 @@
+id: reporter
+title: 汇报 / PM
+reports_to: leader
+workdir: agent-team
+model: inherit
+permission_mode: acceptEdits
+allowed_tools:
+  - 'Read'
+  - 'Grep'
+  - 'Glob'
+  - 'Write'
+  - 'Bash(git log:*)'
+  - 'Bash(git diff:*)'
+  - 'Bash(git status:*)'
+  - 'Bash(python scripts/teamctl.py:*)'
+denied_tools:
+  - 'Edit'
+  - 'Bash(git push:*)'
+  - 'Bash(sudo:*)'
+  - 'Bash(pytest:*)'
+can_approve: false
+can_merge: false
+feishu_bot: reporter-bot
+memory: agents/reporter/MEMORY.md
