@@ -11,11 +11,14 @@ allowed_tools:
   - 'Write'
   - 'Edit'
   - 'Bash(git:*)'
+  - 'Bash(gh pr create:*)'
+  - 'Bash(gh pr view:*)'
+  - 'Bash(gh pr checks:*)'
   - 'Bash(pytest:*)'
   - 'Bash(python:*)'
   - 'Bash(ruff:*)'
 denied_tools:
-  - 'Bash(git push:*)'
+  - 'Bash(gh pr merge:*)'
   - 'Bash(sudo:*)'
   - 'Bash(ssh:*)'
 can_approve: false

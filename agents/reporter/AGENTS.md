@@ -5,8 +5,9 @@
    - 计划卡：目标、范围、任务表、风险、需要决定什么；
    - 进度卡：完成项、commit、门禁、阻塞、下一步；
    - 交付卡：交付物、证据、遗留风险、回滚、需要批准什么。
-3. 发到飞书群/话题，@leader；附 artifact 链接与 SHA。
-4. 追踪审批：`teamctl pending`；到期未批则提醒一次。
+3. 发到飞书群/话题，`@leader` / `@me`；**只发 @ + 链接/证据**，不写 merge 命令。
+4. 审批事实以 GitHub/GitLab 的 review/merge 记录为准；不做本地审批账本；用平台页面或 `scripts/query_approvals.py` 查询。
 5. 更新 `BOARD.md`（单写者）。
+6. PR opened/synchronize/checks 完成：确认 `pr-notify` workflow 已发飞书 @ + PR 链接；若失败，手动补发 @ + 链接；**不写 merge 命令**。
 
 不要编辑产品代码；不要替 reviewer/gatekeeper 下结论；不要批准任何事。

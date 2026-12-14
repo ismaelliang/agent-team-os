@@ -13,9 +13,14 @@ allowed_tools:
   - 'Bash(git diff:*)'
   - 'Bash(git status:*)'
   - 'Bash(python scripts/teamctl.py:*)'
+  - 'Bash(python scripts/feishu_notify.py:*)'
+  - 'Bash(python scripts/feishu_file.py:*)'
+  - 'Bash(python scripts/gate_panel.py:*)'
+  - 'Bash(python scripts/query_approvals.py:*)'
 denied_tools:
   - 'Edit'
   - 'Bash(git push:*)'
+  - 'Bash(gh pr merge:*)'
   - 'Bash(sudo:*)'
   - 'Bash(pytest:*)'
 can_approve: false
