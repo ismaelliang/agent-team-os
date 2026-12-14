@@ -30,8 +30,7 @@
 - 本地 reviewer agent（LLM）做语义评审（不需要 GitHub 身份）。
 - GitHub Actions `agent-review` 只发评论/label（`github-actions[bot]`，不是 approval）。
 - 平台 review/approve 需要身份；当前单账号不能自批，所以不点 approve，人 merge 是审批事实。
-- 当前弱规则：agent 可 push/开 PR/评论；merge 由人点，或 @merge-bot 命令执行；approve/tag 由人。
-- merge：人可直接点，或在飞书 @merge-bot `merge <repo>#<pr> [confirm <sha>]`；bot 校验 sender/head/checks 后执行并写审计评论。
+- 当前弱规则：被授权的 agent（默认 developer）可 push/开 PR/评论；merge/approve/tag 由人在 GitHub 网页完成；群只发 @ + PR 链接。
 - 需要 agent approve 小 feat 时：author 与 reviewer 必须是不同身份（两个 GitHub App/bot）。
 - 详见 `IDENTITY_AND_EXECUTION.md`。
 
@@ -47,6 +46,14 @@
 - 证据包（`reports/GATE-T-002.md`、`evidence/T-002/`、review 文件）
 - 上下文编译器（`teamctl brief`）+ 角色 profile
 - 本地 reviewer agent 先 block（M1/M2）→ developer 修复 → 复审 pass-with-issues → gatekeeper PASS
+
+## PR 通知自动化
+
+- Workflow：`.github/workflows/pr-notify.yml`
+- 触发：`pull_request` opened / synchronize / ready_for_review；等待 `ci`/`agent-review` 完成后补发一次“checks 完成”。
+- 内容：@审批人 + PR 链接 + head SHA + checks 状态；**不包含 merge 命令**。
+- 审批：在 GitHub 网页 review/merge；`merged_by` 是事实。
+- Secrets：`LARK_APP_ID` / `LARK_APP_SECRET` / `FEISHU_CHAT_ID` / `FEISHU_ME_OPEN_ID`，存 GitHub Secrets。
 
 ## 平台限制（务必知道）
 
@@ -66,8 +73,8 @@
 - 当前：agent 分身只发评论 + label（`agent-review:pass`），人类合并即最终审批。
 - 公司一般不给 bot 单独开 Git 用户账号：用 GitHub App（不是用户账号）或 service account；GitLab 用 Project/Group Access Token / CI_JOB_TOKEN。
 - 要 agent 在平台 approve：reviewer 需要与 author 不同的独立身份（第二个 App/bot）；是否计入 required reviews 取决于仓库设置。
-- 弱规则下用 merge-bot（简化 Action Broker）：人 @merge-bot 发 merge 命令，bot 校验后执行；agent 用本机凭证 push/PR。
-- 当前项目：不建 App；agent 用本机凭证 push/开 PR（平台 actor 可能是用户）；人 review/merge，或 @merge-bot 执行；`merged_by=ismaelliang` 是审批事实。
+- 弱规则下群只做通知：PR opened/synchronize/checks 完成时 `pr-notify` workflow 发 @ + 链接；merge 由人在 GitHub 点。
+- 当前项目：不建 App；被授权的 agent（默认 developer）用本机凭证 push/开 PR（平台 actor 可能是用户）；人 review/merge；`merged_by=ismaelliang` 是审批事实。
 
 ## 下一步可选
 

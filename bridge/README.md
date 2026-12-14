@@ -33,7 +33,7 @@ Feishu event -> Bridge -> Router -> Runner -> claude -p
 4. 把应用加入目标群；记录 `chat_id`、`app_id`、`app_secret`。
 5. 配置 `bridge/config.yaml`：`transport: feishu_app`，每个 bot 的 `app_id` 映射到一个 agent role。
 6. 启动 Bridge（systemd），在群里 @bot 发任务；审批按钮只对 `me` / `leader` 的 user_id 生效。
-7. 飞书只做通知/意图；审批事实在 GitHub/GitLab；不写本地审批账本；最终合入/部署仍由人执行（或经 merge-bot 代执行并审计）。
+7. 飞书只做通知/意图；审批事实在 GitHub/GitLab；不写本地审批账本；最终合入/部署仍由人执行（review/merge 在 GitHub 网页完成）。
 
 ## 安全
 
@@ -41,12 +41,12 @@ Feishu event -> Bridge -> Router -> Runner -> claude -p
 - agent 不拿交易凭证；产品 repo 与凭证目录隔离。
 - 每个角色独立工具白名单与 git author；reviewer 只读。
 - Bridge 审计日志：谁触发、哪个 role、哪个 session、哪条消息、花了多少 token。
-- 审批/授权只认人类 user_id；平台事实是 review/merge；当前弱规则：agent 可 push/开 PR/评论，approve/merge/tag 由人或 merge-bot（@ 命令）（见 `docs/IDENTITY_AND_EXECUTION.md`）。
+- 审批/授权只认人类 user_id；平台事实是 review/merge；当前弱规则：被授权的 agent（默认 developer）可 push/开 PR/评论，approve/merge/tag 由人在 GitHub 网页完成；群只发 @ + 链接（见 `docs/IDENTITY_AND_EXECUTION.md`）。
 
-## Merge Bot 命令
+## PR 通知
 
-- 人在群里 @bot：`merge <owner>/<repo>#<pr> [confirm <head_sha_prefix>]`
-- Bridge 校验发送者 open_id、PR head SHA、checks、gate；通过后 merge + 审计评论。
+- 产品 repo 的 `pr-notify` workflow 在 PR opened/synchronize/checks 完成时发 @ + PR 链接。
+- 审批人在 GitHub 网页 review/merge；不在群里发 merge 命令。
 
 ## 服务器部署
 

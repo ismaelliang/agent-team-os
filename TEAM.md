@@ -18,32 +18,22 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
 | `reviewer` | 独立评审 diff 与契约 | `reviews/REVIEW-*`、问题清单 | 不修代码、不点通过、不替 gate 做自动化检查 |
 | `gatekeeper` | 单测/回放/崩溃恢复/部署验收 | `reports/GATE-*`、`evidence/*` | 不实现功能、不做语义裁定、不点通过 |
 | `reporter` | 对 leader 汇报、维护 BOARD | `reports/PROGRESS-*`、`reports/DELIVERY-*`、飞书卡片 | 不写代码、不裁定、不批准 |
-| `merge-bot`（ops） | 受控 merge 执行器：只执行人类 @ 的 merge 命令 | PR 审计评论、`reports/MERGE-*` | 不写业务代码、不评审、不自行 merge |
 
 ## Agent 权限矩阵（当前弱规则）
 
 | Agent | 可写范围 | commit | push | 开 PR | 评论/label | approve | merge | tag |
 |---|---|---|---|---|---|---|---|---|
-| planner | SPEC/ADR/tasks/PLAN | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| planner | SPEC/ADR/tasks/PLAN | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | developer | src/tests/config/PROGRESS | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| reviewer | reviews | ✅ | ✅（仅 reviews） | ✅（仅 reviews） | ✅ | ❌ | ❌ | ❌ |
-| gatekeeper | GATE/evidence | ✅ | ✅（仅证据） | ✅（仅证据） | ✅ | ❌ | ❌ | ❌ |
-| reporter | BOARD/PROGRESS/DELIVERY | ✅ | ✅（仅报告） | ✅（仅报告） | ✅（含飞书） | ❌ | ❌ | ❌ |
-| merge-bot | PR/checks | ❌ | ❌ | ❌ | ✅（审计评论） | ❌ | ✅（仅人类 @ 命令） | ❌ |
+| reviewer | reviews | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| gatekeeper | GATE/evidence | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| reporter | BOARD/PROGRESS/DELIVERY | ✅ | ❌ | ❌ | ✅（含飞书） | ❌ | ❌ | ❌ |
 | me / leader | — | — | — | — | — | ✅ | ✅ | ✅ |
 
-- **弱规则**：不启用完整 Action Broker：用 merge-bot 作为简化执行器；不做硬权限隔离。agent 用本机凭证 push/PR，平台 actor 可能是人。
-- **硬规则**：approve/merge/tag 只有人或 merge-bot 可做；作者不能自批。
+- **弱规则**：不做硬权限隔离；群只做通知与链接。被授权的 agent（默认 developer）用本机凭证 push/PR，平台 actor 可能是人。
+- **硬规则**：approve/merge/tag 只有人可做；作者不能自批。
 - 每个 agent 只能改自己的可写范围；reviewer/gatekeeper 不改代码。
-
-### Merge Bot 流程（简化）
-
-1. 人在群里 @merge-bot：`merge <owner>/<repo>#<pr> [confirm <head_sha_prefix>]`
-2. bot 校验：发送者 open_id、PR open/head SHA、checks/gate、confirm SHA；失败 fail closed。
-3. 通过后 merge（pinned to head SHA）+ PR 审计评论 + 群里回复。
-4. `@` 是意图；GitHub merge 记录是审批事实。
-- merge-bot 可以是独立 ops bot，也可以复用 reviewer bot；建议独立，保持评审与执行分离。
-- bot 名称可以是 `@agent-team-bridge` 或专用 `@merge-bot`；上面用角色名。
+- 实际工具白名单以 `profile.yaml` 为准；矩阵是职责意图。
 
 ## 一张图
 
@@ -82,7 +72,8 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
 
 - 审批事实：GitHub/GitLab 的 PR review/merge、commit、tag/release、CI。
 - 本地 bus/飞书只是协调/通知；不维护审批账本。
-- 当前弱规则：agent 可 push/开 PR/评论；approve/merge/tag 由人或 merge-bot 执行。
+- 当前弱规则：被授权的 agent（默认 developer）可 push/开 PR/评论；approve/merge/tag 由人在 GitHub 网页完成；群只发 @ + 链接。
+- PR 通知：`pr-notify` workflow 自动发 @ + PR 链接；不做群内 merge 命令。
 - 身份模型（单账号、App、双 App、service account）与 GitLab 对应：`docs/IDENTITY_AND_EXECUTION.md`。
 
 ## 共同信息怎么做到“共享但不污染”
@@ -108,4 +99,4 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
 | 工作区 | developer 用独立 worktree；reviewer/gatekeeper 只读主检出或只读副本 |
 | 记忆 | `agents/<role>/MEMORY.md`；共享知识只读 |
 | 汇报线 | `profile.yaml` 的 `reports_to`；RACI 在 `CHARTER.md` |
-| 审批 | `can_approve: false` 全员；只有 `me` / `leader` 能批准；push/PR 可 agent，approve/merge/tag 走人或 merge-bot |
+| 审批 | `can_approve: false` 全员；只有 `me` / `leader` 能批准；push/PR 可被授权 agent（默认 developer），approve/merge/tag 走人 |
