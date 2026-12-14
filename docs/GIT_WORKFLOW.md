@@ -43,7 +43,7 @@
 - release 分支 + tag + GitHub Release
 - 发布后 back-merge `main` → `develop`
 - CI + agent review 双门禁
-- 证据包（`reports/GATE-T-002.md`、`evidence/T-002/`、review 文件）
+- 证据包（`docs/reports/GATE-T-002.md`、`docs/evidence/T-002/`、review 文件）
 - 上下文编译器（`teamctl brief`）+ 角色 profile
 - 本地 reviewer agent 先 block（M1/M2）→ developer 修复 → 复审 pass-with-issues → gatekeeper PASS
 

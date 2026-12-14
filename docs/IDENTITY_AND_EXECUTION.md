@@ -7,7 +7,7 @@
 
 | 层 | 谁做 | 需要平台写权限 | 产物 / 事实 |
 |---|---|---|---|
-| 本地 reviewer agent（LLM） | 独立 session 读 diff/commit | 否 | `reviews/REVIEW-*.md`（语义评审，不是 approval） |
+| 本地 reviewer agent（LLM） | 独立 session 读 diff/commit | 否 | `docs/reviews/REVIEW-*.md`（语义评审，不是 approval） |
 | 平台 review / approve | 人 / reviewer App | 是 | PR review 记录（平台事实） |
 | GitHub Actions `agent-review` | 确定性脚本 | `GITHUB_TOKEN`（`github-actions[bot]`） | 评论 + label（门禁，不是 approval） |
 | 人类 merge | me / leader | 是 | `merged_by` + `merge_commit_sha`（事实） |

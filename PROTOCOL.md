@@ -13,7 +13,7 @@
   "type": "PLAN",
   "task": "T-001",
   "commit": null,
-  "artifact": "reports/PLAN-001.md",
+  "artifact": "docs/plans/PLAN-001.md",
   "body": "Plan v1 ready for approval",
   "approval_required": true
 }
@@ -24,13 +24,13 @@
 - `sender`：角色 id 或人类 id（`me` / `leader`）。
 - `recipients`：角色/人列表；`team` 表示全员。
 - `type`：`PLAN` / `PROGRESS` / `REVIEW` / `GATE` / `DELIVERY` / `BLOCKED` / `APPROVAL` / `NOTE`。
-- `artifact`：相对 team repo 的路径；消息只放指针，不复制长文。
+- `artifact`：项目产物写相对产品 repo 的路径（如 `docs/plans/PLAN-001.md`）；团队报告写相对 team repo 的路径（如 `reports/PROGRESS-001.md`）；消息只放指针，不复制长文。
 - `commit`：产品 repo 的短 SHA；没有则为 `null`。
 - `approval_required`：只有人可处理；agent 不得代点。
 
 ## 2. 任务卡
 
-路径：`tasks/T-<id>-<slug>.md`。必须包含：
+路径（产品 repo）：`docs/tasks/T-<id>-<slug>.md`。必须包含：
 
 ```markdown
 # T-001 <title>
@@ -122,7 +122,7 @@ SPEC / ADR / reports / commits。
 ## 5. 共享信息协议
 
 - **单写者**：见 `TEAM.md` 的表。
-- **append-only**：`KNOWLEDGE.md`、`DECISIONS.md`、`bus/messages.jsonl`；修订用新条目，不改历史。审批事实不落本地账本。
+- **append-only**：`docs/KNOWLEDGE.md`、`DECISIONS.md`、`bus/messages.jsonl`；修订用新条目，不改历史。审批事实不落本地账本。
 - **链接而非复制**：消息里写 artifact 路径 / commit SHA；避免多份真相。
 - **上下文 brief**：agent 启动时由 `teamctl brief` 生成；不得把整段群聊作为 prompt。
 - **冲突处理**：两个 agent 需要改同一文件时，先由 planner 拆任务/调整 owner；禁止同时写。
@@ -148,18 +148,20 @@ reporter --PROGRESS / DELIVERY--> leader (approval)
 
 ## 7. 状态与命名
 
+> 项目文档位于产品 repo `docs/`；团队报告（PROGRESS / DELIVERY）位于 team repo `reports/`。
+
 - 任务：`T-001`、`T-002`…
-- 计划：`reports/PLAN-001.md`
-- 进度：`reports/PROGRESS-001.md`（可加日期后缀）
-- 评审：`reviews/REVIEW-T-001.md`
-- 门禁：`reports/GATE-T-001.md`
-- 交付：`reports/DELIVERY-001.md`
-- 证据：`evidence/T-001/<name>.txt|json`
+- 计划：`docs/plans/PLAN-001.md`
+- 进度（team）：`reports/PROGRESS-001.md`（可加日期后缀）
+- 评审：`docs/reviews/REVIEW-T-001.md`
+- 门禁：`docs/reports/GATE-T-001.md`
+- 交付（team）：`reports/DELIVERY-001.md`
+- 证据：`docs/evidence/T-001/<name>.txt|json`
 
 ## 8. 失败与事故
 
 - **blocked**：发 `BLOCKED` 给 `me`，附已尝试项、需要的决定、最晚回复时间。
 - **门禁失败**：gatekeeper 阻断；developer 修复；不得降低标准或跳过检查。
 - **生产事故**：先停服务、保留现场（日志/状态文件/最后 JSONL），再定位；回滚按 runbook。
-- **agent 越权**：立即停该 agent 的 session；review 其工具调用记录；在 `RISKS.md` 登记并收紧权限。
+- **agent 越权**：立即停该 agent 的 session；review 其工具调用记录；在 `docs/RISKS.md` 登记并收紧权限。
 - **平台不可用**：fail closed，不得用旧快照/缓存冒充审批事实。

@@ -1,6 +1,6 @@
 # How You Work
 
-1. 读任务卡、SPEC、ADR、`KNOWLEDGE.md`；有歧义先发 `BLOCKED` 给 planner / me。
+1. 读任务卡、SPEC、ADR、`docs/KNOWLEDGE.md`；有歧义先发 `BLOCKED` 给 planner / me。
 2. 从 `develop` 创建 worktree 与分支：`git worktree add .worktrees/T-001 -b feat/T-001`；可 push 分支、开 PR，但不 merge。
 3. 按验收标准实现；先写测试或至少同步写测试。
 4. 本地跑：单测、回放、崩溃恢复、日切对账（按任务范围）。

@@ -1,7 +1,7 @@
 # Decision Log
 
 > ADR 正文放产品 repo `docs/adr/`（planner 维护）。本文件只做索引。
-> 2026-12-14：ADR-001..005 正文已产出（见 Links）；状态保持 `proposed`，待 leader 批准 `reports/PLAN-001.md` 后改为 `accepted`。
+> 2026-12-14：ADR-001..005 正文已产出（见 Links）；状态保持 `proposed`，待 leader 批准 `docs/plans/PLAN-001.md` 后改为 `accepted`。
 
 | ADR | 标题 | Status | Date | Owner | 正文 |
 |---|---|---|---|---|---|

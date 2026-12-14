@@ -1,5 +1,7 @@
 # Human-Agent Gates
 
+> 路径约定：`docs/...` 指产品 repo `docs/`（项目级文档）；`reports/PROGRESS-*`、`reports/DELIVERY-*` 在 team repo。
+
 > 人把控的不是每一行代码，而是**目标、方案、关键合入、发布**这四个决策点。
 > Agent 负责生成、检查、汇总；人负责批准与最终责任。
 
@@ -47,7 +49,7 @@
 ### 审批事实层级（code as truth）
 
 1. **事实来源**：GitHub/GitLab 的 PR review / merge 记录（`review user`、`merged_by`、`merge_commit_sha`、时间）、commit、tag/release、CI 日志。
-2. **本地不维护审批账本**：`BOARD.md` / `KNOWLEDGE.md` 只做团队上下文，不是审批事实；不做持续同步，不存第二份账本。
+2. **本地不维护审批账本**：`BOARD.md` / `docs/KNOWLEDGE.md` 只做团队上下文，不是审批事实；不做持续同步，不存第二份账本。
 3. **按需查询**：决策/报告时用 `scripts/query_approvals.py` 直接读平台；平台不可用时 fail closed，不用旧缓存。
 4. **通知/意图**：飞书群消息、CC 聊天里的“批准/修改/拒绝”只是沟通，不是最终事实。
 5. 非代码门禁（G0/G1）：SPEC/ADR/任务卡必须提交，批准通过其 PR review/merge 记录；**chat-only 不算审批**。
@@ -89,8 +91,8 @@
 |---|---|---|---|
 | planner | SPEC/ADR/任务卡/PLAN | 写业务代码、点通过、合并 | `agents/planner/` |
 | developer | `src/`、`tests/`、worktree commit | 改团队协议、合并、审批 | `agents/developer/` |
-| reviewer | `reviews/` | 改代码、跑 pytest、审批 | `agents/reviewer/` |
-| gatekeeper | `reports/GATE-*`、`evidence/` | 改代码、改验收标准、审批 | `agents/gatekeeper/` |
+| reviewer | `docs/reviews/` | 改代码、跑 pytest、审批 | `agents/reviewer/` |
+| gatekeeper | `docs/reports/GATE-*`、`docs/evidence/` | 改代码、改验收标准、审批 | `agents/gatekeeper/` |
 | reporter | `BOARD.md`、`reports/PROGRESS-*`、飞书卡片 | 写代码、审批 | `agents/reporter/` |
 | me | 最终合并/发布/裁定 | — | 人 |
 | leader | 批目标/范围/发布 | 不审实现细节 | 人 |
