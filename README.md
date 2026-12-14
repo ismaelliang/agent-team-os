@@ -1,5 +1,7 @@
 # Agent Team OS
 
+> 总计划/代号索引：`INDEX.md`；查代号：`python scripts/lookup_id.py <ID>`。
+
 这是“AI 员工团队”的操作系统，不是产品代码。产品仓在 `../qt-snapshot-recorder`。
 
 ## 解决的问题

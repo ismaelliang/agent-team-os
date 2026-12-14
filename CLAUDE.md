@@ -15,6 +15,7 @@
 - 任务卡 `goal / non-goals / acceptance` 是范围锚点。
 - 共享文件单写者：BOARD / KNOWLEDGE / 报告不并发写。
 - 不提交密钥、凭证、真实账号。
+- 不知道 T-001 / G0 / D1 / S1 等代号时，先读 `INDEX.md`，或运行 `python scripts/lookup_id.py <ID>`。
 - 审批事实看 Git/GitHub/GitLab 平台；本地不维护审批账本；被授权的 agent（默认 developer）可 push/开 PR/评论（弱规则：用本机凭证，平台 actor 可能是人）；approve/merge/tag 由人执行；群只发 @ + 链接（见 `docs/IDENTITY_AND_EXECUTION.md`）。
 
 ## 索引
