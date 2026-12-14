@@ -43,20 +43,20 @@
 ### 审批事实层级（code as truth）
 
 1. **事实来源**：GitHub/GitLab 的 PR review / merge 记录（`review user`、`merged_by`、`merge_commit_sha`、时间）、commit、tag/release、CI 日志。
-2. **派生索引**：`bus/approvals.jsonl`、`BOARD.md`、`KNOWLEDGE.md`。它们可以由脚本从平台事实重建，**不手写、不以它们为准**。
-3. **通知/意图**：飞书群消息、CC 聊天里的“批准/修改/拒绝”。它们是沟通，不是最终事实。
-
-冲突时以平台事实为准；`approvals.jsonl` 由 `scripts/sync_approvals.py` 物化。
-非代码门禁（G0/G1）：SPEC/ADR/任务卡必须提交，批准通过其 PR review/merge 记录；**chat-only 不算审批**。
+2. **本地不维护审批账本**：`BOARD.md` / `KNOWLEDGE.md` 只做团队上下文，不是审批事实；不做持续同步，不存第二份账本。
+3. **按需查询**：决策/报告时用 `scripts/query_approvals.py` 直接读平台；平台不可用时 fail closed，不用旧缓存。
+4. **通知/意图**：飞书群消息、CC 聊天里的“批准/修改/拒绝”只是沟通，不是最终事实。
+5. 非代码门禁（G0/G1）：SPEC/ADR/任务卡必须提交，批准通过其 PR review/merge 记录；**chat-only 不算审批**。
+6. 报告如需快照：`query_approvals.py > reports/APPROVALS-<ts>.json`，带时间戳和 `raw_url`；一次性、不回流、不作为事实。
 
 ### 飞书的作用
 
 - 到达 G0/G1/G3 或关键 PR 时，reporter 发**一屏卡片 + 文件**到飞书群，包含：
   - task / gate / 变更摘要 / 证据链接 / PR 链接 / **需要你决定什么**
   - 回复：`批准` / `修改` / `拒绝`
-- 飞书回复只表达意图；真正审批由人在 GitHub/GitLab 完成 review/merge，或由 `sync_approvals.py` 从平台回填。
+- 飞书回复只表达意图；真正审批由人在 GitHub/GitLab 完成 review/merge。
 - PR 合并：卡片给 PR 链接和 checks 状态；人点击 GitHub merge。**agent 不自行合并。**
-- 审批记录绑定：`gate + task + artifact + commit SHA + 平台账号 + raw_url`。
+- 审批事实绑定：`gate + task + artifact + commit SHA + 平台账号 + raw_url`。
 
 ### 身份
 

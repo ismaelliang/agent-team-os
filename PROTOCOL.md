@@ -107,23 +107,19 @@ SPEC / ADR / reports / commits。
 ## 4. 审批协议
 
 1. 只有 `me` 和 `leader` 在人类白名单中。
-2. 审批必须绑定：`msg_id + artifact + commit SHA`。
-3. 审批记录写入 `bus/approvals.jsonl`：
-
-```json
-{"ts":"2026-12-14T12:00:00+08:00","msg_id":"M-1a2b3c4d","by":"leader","decision":"approve","note":"OK for milestone 1","commit":"abc1234"}
-```
-
-4. 飞书侧：审批卡片按钮只对白名单 user_id 生效；Bridge 校验后写审批日志。
+2. 审批事实必须绑定：平台 review/merge 记录 + artifact + commit SHA。
+3. **本地不维护审批账本**，不写 `bus/approvals.jsonl`；决策/报告时用 `scripts/query_approvals.py` 按需查询平台。
+4. 飞书侧：审批卡片/回复只做通知与意图表达；真正审批由人在 GitHub/GitLab 完成 review/merge。
 5. **agent 不能调用 approve**；reviewer / gatekeeper 的“通过”只是证据，不是审批。
-6. **事实以代码平台为准**：PR review / merge（`review user`、`merged_by`、`merge_commit_sha`）、commit、tag/release、CI 日志是事实；`bus/approvals.jsonl` 是派生索引，由 `scripts/sync_approvals.py` 从平台重建，不手写。
+6. **事实以代码平台为准**：PR review / merge（`review user`、`merged_by`、`merge_commit_sha`）、commit、tag/release、CI 日志是事实。
 7. 飞书/CC 聊天里的“批准/修改/拒绝”只是意图/通知；最终审批必须以平台记录为准。
 8. 审批人身份用平台账号，不用 commit author；agent 可以 author，人类 review/merge 才是审批。
+9. 平台不可用时 fail closed：不得用旧快照/旧缓存代替事实。报告快照写入 `reports/APPROVALS-<ts>.json`，带 `raw_url`，一次性、不回流。
 
 ## 5. 共享信息协议
 
 - **单写者**：见 `TEAM.md` 的表。
-- **append-only**：`KNOWLEDGE.md`、`DECISIONS.md`、`bus/*.jsonl`；修订用新条目，不改历史。
+- **append-only**：`KNOWLEDGE.md`、`DECISIONS.md`、`bus/messages.jsonl`；修订用新条目，不改历史。审批事实不落本地账本。
 - **链接而非复制**：消息里写 artifact 路径 / commit SHA；避免多份真相。
 - **上下文 brief**：agent 启动时由 `teamctl brief` 生成；不得把整段群聊作为 prompt。
 - **冲突处理**：两个 agent 需要改同一文件时，先由 planner 拆任务/调整 owner；禁止同时写。
