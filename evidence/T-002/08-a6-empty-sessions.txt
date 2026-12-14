@@ -1,0 +1,26 @@
+# 08 A6 empty session windows must fail loud — T-002 gate
+
+## Input (deliberately empty)
+evidence/T-002/inputs/empty_sessions.json:
+[]
+
+## Command and output
+COMMAND: /tmp/t002-gate-venv/bin/python -m qt_snapshot_recorder verify --fixture tests/fixtures/au_500ms.jsonl --sessions-file /home/lyc/ai-usage/agent-team/evidence/T-002/inputs/empty_sessions.json
+CWD: /tmp/t002-gate
+PYTHONPATH: <unset>
+EXIT_CODE: 2
+STDOUT_BEGIN
+STDOUT_END
+STDERR_BEGIN
+verify: input error: /home/lyc/ai-usage/agent-team/evidence/T-002/inputs/empty_sessions.json: must be a non-empty JSON array of session windows
+STDERR_END
+
+## Interpretation
+- This is a negative test: exit code 2 is the expected PASS condition.
+- stdout empty; stderr explains the input error; no silent exit 0.
+- Related pytest cases in the 28-passed suite:
+  - tests/test_cli.py::test_verify_empty_sessions_file_exits_2
+  - tests/test_cli.py::test_verify_records_outside_sessions_fail_loud
+  - tests/test_grid.py::test_audit_grid_rejects_empty_session_windows
+
+A6 result: PASS

@@ -1,0 +1,84 @@
+# 01 Clone and checkout check — T-002 gate
+# date: 2026-12-14
+# gatekeeper
+
+## Precondition: /tmp/t002-gate
+$ if [ -e /tmp/t002-gate ]; then echo EXISTS; else echo ABSENT; fi
+ABSENT
+# 目录不存在，无需删除；未执行 rm。
+
+## Clone
+$ git clone /home/lyc/ai-usage/qt-snapshot-recorder /tmp/t002-gate
+Cloning into '/tmp/t002-gate'...
+done.
+
+## Checkout target commit
+$ git -C /tmp/t002-gate checkout febfee0
+Note: switching to 'febfee0'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at febfee0 fix: align T-002 contract with SPEC 5.1 and make A2 reproducible
+
+## HEAD SHA
+$ git -C /tmp/t002-gate rev-parse HEAD
+febfee0dde9ae600e91191f6f6f847a68cdbb217
+
+expected: febfee0dde9ae600e91191f6f6f847a68cdbb217
+match:    YES
+
+## Working tree status (before any install/test)
+$ git -C /tmp/t002-gate status --porcelain
+(no output)
+# 干净。
+
+## HEAD commit metadata
+$ git -C /tmp/t002-gate log -1 --format='%H%n%an <%ae>%n%ad%n%s' --date=iso-strict
+febfee0dde9ae600e91191f6f6f847a68cdbb217
+developer-agent <developer-agent@agent-team.local>
+2026-12-14T12:42:21+08:00
+fix: align T-002 contract with SPEC 5.1 and make A2 reproducible
+
+## Remote / branch
+$ git -C /tmp/t002-gate remote -v
+origin  /home/lyc/ai-usage/qt-snapshot-recorder (fetch)
+origin  /home/lyc/ai-usage/qt-snapshot-recorder (push)
+
+$ git -C /tmp/t002-gate branch -a --contains HEAD
+* (HEAD detached at febfee0)
+  remotes/origin/feat/T-002
+
+$ git -C /home/lyc/ai-usage/qt-snapshot-recorder remote -v
+(no output)
+# 源 repo 未配置远端，clone 的 origin 是本地路径；A5 的 “不 push” 无可推送远端。
+
+## Target commit file scope
+$ git -C /tmp/t002-gate show --stat --oneline febfee0
+febfee0 fix: align T-002 contract with SPEC 5.1 and make A2 reproducible
+ .gitignore                           |   3 +
+ AGENTS.md                            |   3 +
+ README.md                            |  14 ++-
+ pyproject.toml                       |   7 ++
+ src/qt_snapshot_recorder/__main__.py |  27 ++++-
+ src/qt_snapshot_recorder/grid.py     |  13 ++-
+ src/qt_snapshot_recorder/models.py   |  30 +++---
+ tests/fixtures/au_500ms.jsonl        |  40 ++++----
+ tests/test_cli.py                    | 186 +++++++++++++++++++++++++++++++++++
+ tests/test_grid.py                   |  93 +++++++++++++++++-
+ 10 files changed, 377 insertions(+), 39 deletions(-)
+# 全部位于产品 repo，未触碰 agent-team/ 共享文档或凭证。
+
+RESULT: PASS

@@ -1,0 +1,94 @@
+# 02 Editable install with test extra — T-002 gate
+
+## Why an isolated venv
+共享 conda 环境 qt2026 里已有 developer 的 editable 安装：
+$ python -m pip show qt-snapshot-recorder
+Name: qt-snapshot-recorder
+Version: 0.1.0
+Summary: au 500ms snapshot recorder (T-002 minimal workflow demo)
+Home-page:
+Author:
+Author-email:
+License:
+Location: /home/lyc/miniconda3/envs/qt2026/lib/python3.12/site-packages
+Editable project location: /home/lyc/ai-usage/qt-snapshot-recorder/.worktrees/T-002
+Requires:
+Required-by:
+
+门禁不得覆盖开发者环境，因此创建独立 venv（非 --system-site-packages）：
+$ python -m venv /tmp/t002-gate-venv
+
+首次安装使用 pip 的 --python 定向到该 venv（等效于在 clone 内激活 venv 后执行）：
+$ python -m pip --python /tmp/t002-gate-venv/bin/python install -e '/tmp/t002-gate[test]'
+...
+Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 qt-snapshot-recorder-0.1.0
+
+## Exact acceptance command, re-run inside the clone (idempotent)
+$ /tmp/t002-gate-venv/bin/python -m pip install -e .[test]
+# cwd: /tmp/t002-gate ; PYTHONPATH: <unset>
+
+COMMAND: /tmp/t002-gate-venv/bin/python -m pip install -e .[test]
+CWD: /tmp/t002-gate
+PYTHONPATH: <unset>
+EXIT_CODE: 0
+STDOUT_BEGIN
+Looking in indexes: https://pypi.tuna.tsinghua.edu.cn/simple
+Obtaining file:///tmp/t002-gate
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: pytest>=8 in /tmp/t002-gate-venv/lib/python3.12/site-packages (from qt-snapshot-recorder==0.1.0) (9.2.0)
+Requirement already satisfied: iniconfig>=2 in /tmp/t002-gate-venv/lib/python3.12/site-packages (from pytest>=8->qt-snapshot-recorder==0.1.0) (2.3.1)
+Requirement already satisfied: packaging>=24 in /tmp/t002-gate-venv/lib/python3.12/site-packages (from pytest>=8->qt-snapshot-recorder==0.1.0) (26.4)
+Requirement already satisfied: pluggy<2,>=1.6 in /tmp/t002-gate-venv/lib/python3.12/site-packages (from pytest>=8->qt-snapshot-recorder==0.1.0) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in /tmp/t002-gate-venv/lib/python3.12/site-packages (from pytest>=8->qt-snapshot-recorder==0.1.0) (2.21.0)
+Building wheels for collected packages: qt-snapshot-recorder
+  Building editable for qt-snapshot-recorder (pyproject.toml): started
+  Building editable for qt-snapshot-recorder (pyproject.toml): finished with status 'done'
+  Created wheel for qt-snapshot-recorder: filename=qt_snapshot_recorder-0.1.0-0.editable-py3-none-any.whl size=2374 sha256=3ceb200310475f4f022e1643a34c6bf1315278e5f1035b563df0018ae6bb5d6b
+  Stored in directory: /tmp/pip-ephem-wheel-cache-b5ky83nq/wheels/50/af/db/5c1372142d164f9c91c6a97a75171b49c7d93cb4d2b38976d1
+Successfully built qt-snapshot-recorder
+Installing collected packages: qt-snapshot-recorder
+  Attempting uninstall: qt-snapshot-recorder
+    Found existing installation: qt-snapshot-recorder 0.1.0
+    Uninstalling qt-snapshot-recorder-0.1.0:
+      Successfully uninstalled qt-snapshot-recorder-0.1.0
+Successfully installed qt-snapshot-recorder-0.1.0
+STDOUT_END
+STDERR_BEGIN
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: /tmp/t002-gate-venv/bin/python -m pip install --upgrade pip
+STDERR_END
+
+## Installed metadata after install
+$ python -m pip --python /tmp/t002-gate-venv/bin/python show qt-snapshot-recorder pytest
+Name: qt-snapshot-recorder
+Version: 0.1.0
+Summary: au 500ms snapshot recorder (T-002 minimal workflow demo)
+Home-page:
+Author:
+Author-email:
+License:
+Location: /tmp/t002-gate-venv/lib/python3.12/site-packages
+Editable project location: /tmp/t002-gate
+Requires:
+Required-by:
+---
+Name: pytest
+Version: 9.2.0
+Summary: pytest: simple powerful testing with Python
+Home-page: https://docs.pytest.org/en/latest/
+Author: Brianna Laugher, Bruno Oliveira, Floris Bruynooghe, Freya Bruhin, Holger Krekel, Others (See AUTHORS), Ronny Pfannschmidt
+Author-email:
+License-Expression: MIT
+Location: /tmp/t002-gate-venv/lib/python3.12/site-packages
+Requires: iniconfig, packaging, pluggy, pygments
+Required-by:
+
+RESULT: PASS (exit 0; editable project location = /tmp/t002-gate; test extra honored)

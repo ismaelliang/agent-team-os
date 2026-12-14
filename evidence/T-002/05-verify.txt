@@ -1,0 +1,57 @@
+# 05 verify CLI without PYTHONPATH — T-002 gate (A2/A3)
+
+## Command and output
+COMMAND: /tmp/t002-gate-venv/bin/python -m qt_snapshot_recorder verify --fixture tests/fixtures/au_500ms.jsonl
+CWD: /tmp/t002-gate
+PYTHONPATH: <unset>
+EXIT_CODE: 0
+STDOUT_BEGIN
+{
+  "first_exchange_dt": "2026-12-14T10:14:59.000000000+08:00",
+  "fixture": "tests/fixtures/au_500ms.jsonl",
+  "gap_count": 1,
+  "gaps": [
+    {
+      "end": "2026-12-14T10:30:02.500000000+08:00",
+      "missing_points": 2,
+      "reason": "feed_silence",
+      "start": "2026-12-14T10:30:01.500000000+08:00"
+    }
+  ],
+  "instrument_id": "KQ.m@SHFE.au",
+  "last_exchange_dt": "2026-12-14T13:30:06.000000000+08:00",
+  "missing_points": 2,
+  "records": 20,
+  "session_window_source": "derived_from_fixture",
+  "session_windows": [
+    [
+      "2026-12-14T10:14:59.000000000+08:00",
+      "2026-12-14T10:15:00.000000000+08:00"
+    ],
+    [
+      "2026-12-14T10:30:00.000000000+08:00",
+      "2026-12-14T10:30:03.500000000+08:00"
+    ],
+    [
+      "2026-12-14T13:30:00.000000000+08:00",
+      "2026-12-14T13:30:06.500000000+08:00"
+    ]
+  ],
+  "step_ms": 500
+}
+STDOUT_END
+STDERR_BEGIN
+STDERR_END
+
+## Interpretation
+- exit code 0; stderr empty; stdout is a JSON object (also parsed by
+  `json.loads` inside the passing CLI tests).
+- records = 20; gaps present; gap_count = 1; missing_points = 2.
+- A3 morning break: no audit window intersects 10:15:00-10:30:00. The first
+  window ends at 10:15:00, the second starts at 10:30:00.
+- A3 known gap: exactly one gap, 10:30:01.500000000 to 10:30:02.500000000,
+  missing_points = 2 (the 10:30:01.5 and 10:30:02.0 grid points).
+- Independent stdlib cross-check: see 09-independent-gap-check.txt.
+
+A2 CLI result: PASS
+A3 result: PASS

@@ -1,0 +1,29 @@
+# 03 Full pytest run — T-002 gate (A1)
+
+## Environment
+- python: /tmp/t002-gate-venv/bin/python (3.12.13)
+- pytest: 9.2.0 (installed by the project's `.[test]` extra)
+- cwd: /tmp/t002-gate (clean clone at febfee0)
+- PYTHONPATH: <unset>
+- pyproject addopts: -ra (would list every skip reason)
+
+## Command and output
+COMMAND: /tmp/t002-gate-venv/bin/python -m pytest -q
+CWD: /tmp/t002-gate
+PYTHONPATH: <unset>
+EXIT_CODE: 0
+STDOUT_BEGIN
+............................                                             [100%]
+28 passed in 0.49s
+STDOUT_END
+STDERR_BEGIN
+STDERR_END
+
+## Interpretation
+- 28 passed
+- 0 failed
+- 0 skipped (summary would print "N skipped" and -ra would list reasons)
+- 0 errors
+- exit code 0
+
+A1 result: PASS

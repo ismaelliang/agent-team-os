@@ -1,0 +1,40 @@
+# 04 A2 regression test actually executed (not skipped) — T-002 gate
+
+## Why this run
+`tests/test_cli.py::test_verify_without_pythonpath_after_editable_install` is guarded by
+`@pytest.mark.skipif(not _package_installed(), ...)`. A green suite alone could hide a
+skip, so the gate runs the single test verbosely and requires "1 passed".
+
+Relevant source: tests/test_cli.py:175-186
+- skipif only when importlib.metadata cannot find qt-snapshot-recorder
+- body calls run_cli(..., source_path=False), which removes PYTHONPATH from the
+  subprocess environment and runs `sys.executable -m qt_snapshot_recorder verify`
+
+## Command and output
+COMMAND: /tmp/t002-gate-venv/bin/python -m pytest -q -v tests/test_cli.py::test_verify_without_pythonpath_after_editable_install
+CWD: /tmp/t002-gate
+PYTHONPATH: <unset>
+EXIT_CODE: 0
+STDOUT_BEGIN
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /tmp/t002-gate
+configfile: pyproject.toml
+collected 1 item
+
+tests/test_cli.py .                                                      [100%]
+
+============================== 1 passed in 0.06s ===============================
+STDOUT_END
+STDERR_BEGIN
+STDERR_END
+
+## Interpretation
+- collected 1 item
+- 1 passed
+- 0 skipped
+- The venv has no system site packages, so the subprocess cannot fall back to the
+  conda env's pre-existing developer editable install; it must resolve the package
+  through /tmp/t002-gate's editable install.
+
+A2 regression test result: PASS

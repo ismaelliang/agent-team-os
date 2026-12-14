@@ -117,14 +117,19 @@ def build_command(
     user_prompt: str,
     team_root: Path,
     product_root: Path,
+    workdir_override: str | None = None,
 ) -> tuple[list[str], Path]:
-    workdir_rel = profile.get("workdir", ".")
-    workdir = (ROOT / workdir_rel).resolve() if not Path(workdir_rel).is_absolute() else Path(workdir_rel)
-    if workdir_rel in (".", "agent-team"):
-        workdir = ROOT
-        add_dir = product_root
-    else:
+    if workdir_override:
+        workdir = Path(workdir_override).resolve()
         add_dir = team_root
+    else:
+        workdir_rel = profile.get("workdir", ".")
+        workdir = (ROOT / workdir_rel).resolve() if not Path(workdir_rel).is_absolute() else Path(workdir_rel)
+        if workdir_rel in (".", "agent-team"):
+            workdir = ROOT
+            add_dir = product_root
+        else:
+            add_dir = team_root
 
     allowed = profile.get("allowed_tools") or []
     cmd = [
@@ -182,6 +187,7 @@ def main() -> int:
     parser.add_argument("--task", required=True)
     parser.add_argument("--instruction", required=True)
     parser.add_argument("--live", action="store_true", help="actually call the model")
+    parser.add_argument("--workdir", default=None, help="override cwd (e.g. a git worktree)")
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--post-type", default=None)
     parser.add_argument("--artifact", default=None)
@@ -200,7 +206,13 @@ def main() -> int:
 
     product_root = (ROOT.parent / "qt-snapshot-recorder").resolve()
     cmd, workdir = build_command(
-        args.role, profile, system_prompt, user_prompt, ROOT, product_root
+        args.role,
+        profile,
+        system_prompt,
+        user_prompt,
+        ROOT,
+        product_root,
+        workdir_override=args.workdir,
     )
 
     RUNS.mkdir(parents=True, exist_ok=True)
