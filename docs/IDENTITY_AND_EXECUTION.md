@@ -21,7 +21,7 @@
 
 | 模型 | Author | Reviewer | Approver / Merge | 需要 GitHub App |
 |---|---|---|---|---|
-| L0（当前单账号） | `developer-agent`（commit/push/PR；平台 actor 取决于凭证） | 本地 reviewer + Actions 评论 | 人 review/merge | 0 |
+| L0（当前单账号） | `developer-agent`（commit/push/PR；平台 actor 取决于凭证） | 本地 reviewer + Actions 评论 | 人 review/merge，或 merge-bot（人 @ 命令） | 0 |
 | 一个 App + 人 | developer App | 本地 reviewer + Actions bot | 人 | 1 |
 | 两个 App | developer App | reviewer App | 小 feat：reviewer App；关键：人 | 2 |
 | Service Account | service account | 人 / 本地 | 人 | 0（看政策） |
@@ -36,22 +36,22 @@
   - GitLab：Project/Group Access Token（项目 bot 身份）、CI_JOB_TOKEN（pipeline 内）。
 - 当前项目：不建 App；agent 用本机凭证 push/开 PR（平台 actor 可能是用户）；人 review/merge；`merged_by=ismaelliang` 是审批事实；本地 reviewer + Actions 评论。
 
-## 3. Action Broker（可选的代执行机制）
+## 3. Merge Bot（简化的 Action Broker）
 
-**定义**：可选服务/CLI，持有高权限凭证，代理 agent 执行 merge/approve/tag 等人工授权动作；当前弱规则不启用，push/PR 由 agent 直接执行。
+**定义**：群里的受控执行器。人在飞书 @ 它发 `merge <repo>#<pr> [confirm <sha>]`；它校验发送者、head SHA、checks/gate，执行 merge，并在 PR 写审计评论。它是简化的 Action Broker，不需要单独的 request/poll 流程。
 
 **原则**：
 
-- 弱规则下 agent 用本机凭证（技术上可 merge，但流程禁止）；若启用 broker，broker 的 token 不进 prompt、日志、agent 环境。
-- 请求必须结构化：action + repo + PR + `expected_head_sha` + gate + 请求人。
-- broker 校验：请求人白名单（飞书 user_id / 人类账号）、PR 当前 head SHA 与卡片一致、CI / agent-review 绿、gate 匹配、动作白名单、幂等。
+- merge-bot 持有 merge 凭证（L0 可用人的 PAT，L1 用 GitHub App）；token 不进 prompt、日志、agent 环境。
+- 命令即请求：repo + PR + `expected_head_sha`（confirm）+ gate + 发送者 open_id。
+- merge-bot 校验：发送者 open_id 白名单、PR 当前 head SHA、CI/checks、gate、confirm SHA；失败 fail closed；幂等。
 - 失败 fail closed；不猜、不重试写操作。
-- 审计：PR 评论“app/agent 代 @user 执行，Feishu msg …”或 delegation 日志；平台事实仍是 `merged_by` / review。
+- 审计：PR 评论“merge-bot 代 @user 执行，Feishu msg …”；平台事实仍是 `merged_by` / review。
 - 身份选择：
-  - 要平台记录“人”：broker 用人的 fine-grained PAT（需公司政策允许），或人自己 merge。
+  - 要平台记录“人”：merge-bot 用人的 fine-grained PAT（需公司政策允许），或人自己 merge。
   - 公司不给 bot 账号：用 GitHub App（`app[bot]`）或 service account；平台记录 bot。
   - CI 内：`GITHUB_TOKEN`。
-- 当前未实现；当前项目人手动 merge，不需要 broker；agent 可 push/开 PR。
+- 本轮只更新流程文档；merge-bot 命令流待实现。当前项目可先手动 merge；本地原型 `scripts/action_broker.py` 验证了 request/poll，但未入库。
 
 ## 4. GitLab 对应
 
@@ -62,7 +62,7 @@
 | PAT / GitHub App | PAT / Project/Group Access Token / CI_JOB_TOKEN |
 | `merged_by` | `merge_user` / MR approvals |
 | branch protection | protected branches + approval rules |
-| Action Broker | 同一 broker，换 GitLab API adapter |
+| Merge Bot / Action Broker | 同一执行器，换 GitLab API adapter |
 
 ## 5. 平台限制
 

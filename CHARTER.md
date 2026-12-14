@@ -51,10 +51,10 @@ R = 执行，A = 最终负责，C = 被咨询，I = 被告知。
 - **gatekeeper**：门禁失败可阻断；不能批准。
 - **reporter**：发布报告与催办；不能批准。
 
-- 审批事实以 Git/GitHub/GitLab 平台记录为准；本地不维护审批账本；agent 可 push/开 PR/评论（弱规则：用本机凭证，平台 actor 可能是人）；approve/merge/tag 由人或后续 Action Broker 执行。
-- 代执行（若启用）必须走 Action Broker，并保留授权人与执行结果的可追溯记录。
+- 审批事实以 Git/GitHub/GitLab 平台记录为准；本地不维护审批账本；agent 可 push/开 PR/评论（弱规则：用本机凭证，平台 actor 可能是人）；approve/merge/tag 由人或 merge-bot（简化 Action Broker）执行。
+- 代执行（若启用）必须走 merge-bot（简化 Action Broker），并保留授权人与执行结果的可追溯记录。
 
-**任何人都不能批准自己的工作。** agent 的“通过”最多是建议；最终审批决定必须由人做出并可追溯到人（或人明确授权、由 Action Broker 代执行并留下审计记录）。
+**任何人都不能批准自己的工作。** agent 的“通过”最多是建议；最终审批决定必须由人做出并可追溯到人（或人明确授权、由 merge-bot 代执行并留下审计记录）。
 
 ## 升级规则
 

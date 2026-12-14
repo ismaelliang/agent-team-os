@@ -15,7 +15,7 @@
 - 任务卡 `goal / non-goals / acceptance` 是范围锚点。
 - 共享文件单写者：BOARD / KNOWLEDGE / 报告不并发写。
 - 不提交密钥、凭证、真实账号。
-- 审批事实看 Git/GitHub/GitLab 平台；本地不维护审批账本；agent 可 push/开 PR/评论（弱规则：用本机凭证，平台 actor 可能是人）；approve/merge/tag 由人或后续 Action Broker 执行（见 `docs/IDENTITY_AND_EXECUTION.md`）。
+- 审批事实看 Git/GitHub/GitLab 平台；本地不维护审批账本；agent 可 push/开 PR/评论（弱规则：用本机凭证，平台 actor 可能是人）；approve/merge/tag 由人或 merge-bot（简化 Action Broker）执行（见 `docs/IDENTITY_AND_EXECUTION.md`）。
 
 ## 索引
 
