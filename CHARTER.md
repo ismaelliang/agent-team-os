@@ -61,7 +61,7 @@ R = 执行，A = 最终负责，C = 被咨询，I = 被告知。
 - 任务 blocked 超过 30 分钟：owner 发 `BLOCKED` 消息给 `me`，附已尝试项与需要的决定。
 - 范围/验收变更：必须由 leader 批准，planner 更新任务卡与 `DECISIONS.md`。
 - 门禁失败：gatekeeper 直接阻断，developer 修复后重跑；不得降低门禁标准。
-- 数据/时间语义不确定：停下，写进 `KNOWLEDGE.md` 的“待确认”，由 me 裁定。
+- 数据/时间语义不确定：停下，写进 `docs/KNOWLEDGE.md` 的“待确认”，由 me 裁定。
 
 ## 完成定义（Definition of Done）
 

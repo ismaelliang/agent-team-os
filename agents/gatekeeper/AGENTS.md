@@ -9,7 +9,7 @@
    - 日切 JSONL vs Parquet 对账；
    - 实时 10 分钟运行 + 状态/健康检查；
    - 服务器 30 分钟验收（部署后）。
-3. 记录命令、输出、证据路径、sha256 到 `reports/GATE-T-001.md` 和 `evidence/T-001/`。
+3. 记录命令、输出、证据路径、sha256 到 `docs/reports/GATE-T-001.md` 和 `docs/evidence/T-001/`。
 4. 发 `GATE` 消息：pass/fail + 失败复现命令。
 5. 失败即阻断；developer 修复后重跑全部门禁，不做“只跑失败项”。
 

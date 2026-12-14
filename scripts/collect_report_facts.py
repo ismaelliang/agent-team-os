@@ -4,7 +4,8 @@
 Reads (read-only):
   - GitHub: merged/open PRs, reviews, check-runs, releases, commits, team PRs
   - local product repo: branch/head/commits/status
-  - team repo: tasks, reports, reviews, agent runs (runs/*.json), bus messages
+  - product repo docs/: tasks, reports (GATE/PLAN), reviews
+  - team repo: agent runs (runs/*.json), bus messages
   - Feishu group messages in the period (context only)
 
 Writes: runs/reports/REPORT-<period>-<date>.facts.json
@@ -242,9 +243,14 @@ def collect_local(product_dir: Path, start: datetime, end: datetime) -> dict:
     }
 
 
-def collect_tasks(team_dir: Path) -> list[dict]:
+def collect_tasks(team_dir: Path, product_dir: Path) -> list[dict]:
     out = []
-    for p in sorted((team_dir / "tasks").glob("*.md")):
+    candidates: list[tuple[Path, Path]] = []
+    for base in (product_dir, team_dir):
+        pattern = "docs/tasks/*.md" if base == product_dir else "tasks/*.md"
+        for p in sorted(base.glob(pattern)):
+            candidates.append((p, base))
+    for p, base in candidates:
         text = p.read_text(encoding="utf-8")
         title = next((ln.lstrip("# ").strip() for ln in text.splitlines() if ln.startswith("#")), p.stem)
         def field(name: str) -> str | None:
@@ -252,7 +258,7 @@ def collect_tasks(team_dir: Path) -> list[dict]:
             return m.group(1).strip() if m else None
         out.append(
             {
-                "path": str(p.relative_to(team_dir)),
+                "path": str(p.relative_to(base)),
                 "title": title,
                 "status": field("Status"),
                 "owner": field("Owner"),
@@ -264,18 +270,29 @@ def collect_tasks(team_dir: Path) -> list[dict]:
     return out
 
 
-def collect_reports(team_dir: Path, start: datetime, end: datetime) -> dict:
+def collect_reports(team_dir: Path, product_dir: Path, start: datetime, end: datetime) -> dict:
     out: dict[str, list[dict]] = {"gates": [], "reviews": [], "plans": []}
-    specs = [("gates", "reports/GATE-*.md"), ("reviews", "reviews/REVIEW-*.md"), ("plans", "reports/PLAN-*.md")]
-    for key, pattern in specs:
-        for p in sorted(team_dir.glob(pattern)):
+    specs = [
+        ("gates", product_dir, "docs/reports/GATE-*.md"),
+        ("reviews", product_dir, "docs/reviews/REVIEW-*.md"),
+        ("plans", product_dir, "docs/plans/PLAN-*.md"),
+        ("gates", team_dir, "reports/GATE-*.md"),
+        ("reviews", team_dir, "reviews/REVIEW-*.md"),
+        ("plans", team_dir, "reports/PLAN-*.md"),
+    ]
+    seen: set[Path] = set()
+    for key, base, pattern in specs:
+        for p in sorted(base.glob(pattern)):
+            if p in seen:
+                continue
+            seen.add(p)
             mtime = datetime.fromtimestamp(p.stat().st_mtime, TZ)
             if not (start <= mtime < end):
                 continue
             text = p.read_text(encoding="utf-8")
             first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
             out[key].append(
-                {"path": str(p.relative_to(team_dir)), "mtime": mtime.isoformat(timespec="seconds"), "heading": first[:160]}
+                {"path": str(p.relative_to(base)), "mtime": mtime.isoformat(timespec="seconds"), "heading": first[:160]}
             )
     return out
 
@@ -470,8 +487,8 @@ def main() -> int:
         "github": github,
         "team_github": team_github,
         "local_git": collect_local(product_dir, start, end),
-        "tasks": collect_tasks(ROOT),
-        "reports": collect_reports(ROOT, start, end),
+        "tasks": collect_tasks(ROOT, product_dir),
+        "reports": collect_reports(ROOT, product_dir, start, end),
         "runs": collect_runs(ROOT, start, end),
         "bus_context": collect_bus(ROOT, start, end),
         "feishu_context": feishu_ctx,

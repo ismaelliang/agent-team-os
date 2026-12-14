@@ -1,5 +1,7 @@
 # 团队拓扑
 
+> 约定：`docs/...` 指产品 repo `docs/`（项目级文档）；`reports/PROGRESS-*`、`reports/DELIVERY-*`、`BOARD.md`、`DECISIONS.md` 在 team repo。
+
 ## 人
 
 | 角色 | 人 | 职责 | 决策权 |
@@ -13,21 +15,21 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
 
 | id | 职责 | 主要产物 | 明确不能做 |
 |---|---|---|---|
-| `planner` | 需求澄清、架构、计划、任务拆分 | `docs/SPEC.md`、ADR、`tasks/*.md`、`reports/PLAN-*` | 不写业务代码、不点通过、不合并 |
+| `planner` | 需求澄清、架构、计划、任务拆分 | `docs/SPEC.md`、ADR、`docs/tasks/*.md`、`docs/plans/PLAN-*` | 不写业务代码、不点通过、不合并 |
 | `developer` | 在独立 worktree 实现一个可验证变更 | 代码、测试、PR、`reports/PROGRESS-*` | 不改团队协议、不合并、不点通过 |
-| `reviewer` | 独立评审 diff 与契约 | `reviews/REVIEW-*`、问题清单 | 不修代码、不点通过、不替 gate 做自动化检查 |
-| `gatekeeper` | 单测/回放/崩溃恢复/部署验收 | `reports/GATE-*`、`evidence/*` | 不实现功能、不做语义裁定、不点通过 |
+| `reviewer` | 独立评审 diff 与契约 | `docs/reviews/REVIEW-*`、问题清单 | 不修代码、不点通过、不替 gate 做自动化检查 |
+| `gatekeeper` | 单测/回放/崩溃恢复/部署验收 | `docs/reports/GATE-*`、`docs/evidence/*` | 不实现功能、不做语义裁定、不点通过 |
 | `reporter` | 对 leader 汇报、维护 BOARD | `reports/PROGRESS-*`、`reports/DELIVERY-*`、飞书卡片 | 不写代码、不裁定、不批准 |
 
 ## Agent 权限矩阵（当前弱规则）
 
 | Agent | 可写范围 | commit | push | 开 PR | 评论/label | approve | merge | tag |
 |---|---|---|---|---|---|---|---|---|
-| planner | SPEC/ADR/tasks/PLAN | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| planner | `docs/SPEC.md` / ADR / `docs/tasks` / `docs/plans` | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | developer | src/tests/config/PROGRESS | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| reviewer | reviews | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| gatekeeper | GATE/evidence | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| reporter | BOARD/PROGRESS/DELIVERY | ✅ | ❌ | ❌ | ✅（含飞书） | ❌ | ❌ | ❌ |
+| reviewer | `docs/reviews` | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| gatekeeper | `docs/reports/GATE-*` / `docs/evidence` | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| reporter | `BOARD.md` / team `reports/PROGRESS-*`、`DELIVERY-*` / 产品 `docs/reports/{daily,weekly,monthly}` | ✅ | ❌ | ❌ | ✅（含飞书） | ❌ | ❌ | ❌ |
 | me / leader | — | — | — | — | — | ✅ | ✅ | ✅ |
 
 - **弱规则**：不做硬权限隔离；群只做通知与链接。被授权的 agent（默认 developer）用本机凭证 push/PR，平台 actor 可能是人。
@@ -56,7 +58,7 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
           ▼
   共享事实
     ├─ 产品 repo：代码 + 测试 + PR/merge（平台事实）
-    ├─ team repo：CHARTER / PROTOCOL / BOARD / KNOWLEDGE / REPORTS
+    ├─ 产品 repo：代码 + 测试 + PR/merge + `docs/` 项目文档；team repo：CHARTER / PROTOCOL / BOARD / 团队报告
     └─ agent 私有 MEMORY：个人笔记，不是决策依据
 ```
 
@@ -81,13 +83,14 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
 1. **真相层级**（见 `README.md`）：代码+测试 > team 文档 > 飞书消息 > 私有记忆。
 2. **单写者**：
    - `BOARD.md`：reporter / 生成脚本；
-   - `KNOWLEDGE.md`：planner；
+   - `docs/KNOWLEDGE.md`：planner；
    - `DECISIONS.md`：planner；
-   - `reports/PLAN-*`：planner；`PROGRESS-*` / `DELIVERY-*`：reporter；`REVIEW-*`：reviewer；`GATE-*`：gatekeeper；
+   - `docs/plans/PLAN-*`：planner；`docs/reviews/REVIEW-*`：reviewer；`docs/reports/GATE-*`：gatekeeper；
+   - team `reports/PROGRESS-*` / `reports/DELIVERY-*`：reporter；
    - 产品代码：developer。
 3. **上下文编译器**：`teamctl.py brief --role X --task T-001` 只组装该角色需要的最小上下文，不把整个群聊塞进 prompt。
 4. **消息即指针**：飞书消息只放结论 + 链接 + SHA + 证据路径，不复制长文档。
-5. **私有记忆**：每个 agent 的 `MEMORY.md` 只写自己的经验；共享知识必须经 planner 审核后进 `KNOWLEDGE.md`。
+5. **私有记忆**：每个 agent 的 `MEMORY.md` 只写自己的经验；共享知识必须经 planner 审核后进 `docs/KNOWLEDGE.md`。
 
 ## 角色差异怎么落地
 

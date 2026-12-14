@@ -12,8 +12,8 @@
 | commits | GitHub `GET /repos/{repo}/commits?sha={branch}&since=&until=` | `sha`, message, author, date |
 | team PRs | 同上，作用于 `team_repo` | merged/open PRs |
 | local git | `git -C <product_dir> log --since --until` | `sha`, author, date, subject |
-| tasks | `tasks/*.md` | title, Status, Owner, Reviewer, Gate |
-| gates/reviews | `reports/GATE-*.md`, `reviews/REVIEW-*.md`, `reports/PLAN-*.md` | path, mtime, heading |
+| tasks | 产品 repo `docs/tasks/*.md`（兼容旧 team `tasks/*.md`） | title, Status, Owner, Reviewer, Gate |
+| gates/reviews | 产品 repo `docs/reports/GATE-*.md`, `docs/reviews/REVIEW-*.md`, `docs/plans/PLAN-*.md`（兼容旧 team 路径） | path, mtime, heading |
 
 ## 上下文（context，不是审批事实）
 
@@ -25,8 +25,8 @@
 
 ## 项目目标
 
-- 产品 repo：`docs/SPEC.md`、`docs/adr/`、`docs/process/`（来自 `projects.yaml` 的 `goal_files`）。
-- team repo：`CHARTER.md`、`BOARD.md`、`reports/PLAN-*`、`tasks/*.md`。
+- 产品 repo：`docs/INDEX.md`、`docs/SPEC.md`、`docs/adr/`、`docs/process/`（来自 `projects.yaml` 的 `goal_files`）；项目文档 `docs/plans/PLAN-*`、`docs/tasks/*.md`、`docs/KNOWLEDGE.md`、`docs/RISKS.md`。
+- team repo：`CHARTER.md`、`BOARD.md`。
 - 里程碑映射：任务卡/PLAN 的 slice/里程碑 ↔ GitHub merged PR/commit/gate 证据。
 
 ## 边界
@@ -35,3 +35,4 @@
 - 报告是派生快照，不回写事实；平台不可用 fail closed。
 - 不复制长日志/整段群聊；只放摘要 + 链接/SHA。
 - 不在群里发 merge 命令；群只发 @ + 链接/文件。
+- commit hash 在报告中统一用 7 位短 SHA；40 位全长 SHA 由 `run_report.py` 后处理截断（URL/文件哈希不受影响）。

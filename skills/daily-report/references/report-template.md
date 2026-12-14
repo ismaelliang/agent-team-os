@@ -1,4 +1,5 @@
 > 代号写成 Markdown 链接（如 `[G0](https://github.com/ismaelliang/agent-team-os/blob/main/GATES.md#g0)`）；`run_report.py` 会调用 `linkify_ids.py` 自动补链。
+> commit hash 统一用 **7 位短 SHA**（如 `96d5e63`），不要写 40 位全长。
 
 # 日报模板（DAILY）
 
@@ -17,13 +18,13 @@
 
 ## 权威事实（平台）
 ### 已合并 PR
-- PR #N <title> — merged by <login> — merge commit `<sha>`
+- PR #N <title> — merged by <login> — merge commit `<sha7>`
 ### 已发布 / tag
 - <tag> — <name>
 ### 门禁 / 评审
 - GATE-... PASS/FAIL — evidence path
 ### 打开中的 PR
-- PR #N <title> — checks ... — head `<sha>`
+- PR #N <title> — checks ... — head `<sha7>`
 
 ## 大目标进度
 | 目标 / 里程碑 | 状态 | 证据 |

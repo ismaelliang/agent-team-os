@@ -26,7 +26,7 @@ FEISHU_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/xxxx
 python scripts/feishu_notify.py --plan
 ```
 
-这会把 `reports/PLAN-001.md` 作为一张卡片发到群里。
+这会把 `docs/plans/PLAN-001.md` 作为一张卡片发到群里。
 
 **限制**：webhook 只能发，不能收。leader 的“批准/拒绝”由 `me` 用 `teamctl approve` 记录，或后续走 B 的卡片按钮自动记录。
 

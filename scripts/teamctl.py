@@ -26,6 +26,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+PRODUCT_ROOT = (ROOT.parent / "qt-snapshot-recorder").resolve()
+PRODUCT_DOCS = PRODUCT_ROOT / "docs"
 BUS_DIR = ROOT / "bus"
 MESSAGES = BUS_DIR / "messages.jsonl"
 APPROVALS = BUS_DIR / "approvals.jsonl"
@@ -66,12 +68,19 @@ def load_yaml(path: Path) -> dict:
 
 
 def find_task(task_id: str) -> Path | None:
-    matches = sorted((ROOT / "tasks").glob(f"{task_id}*.md"))
-    return matches[0] if matches else None
+    for base in (PRODUCT_DOCS / "tasks", ROOT / "tasks"):
+        matches = sorted(base.glob(f"{task_id}*.md"))
+        if matches:
+            return matches[0]
+    return None
 
 
 def latest_reports(task_id: str, limit: int = 4) -> list[Path]:
-    files = sorted((ROOT / "reports").glob(f"*{task_id}*.md"))
+    files: list[Path] = []
+    for base in (PRODUCT_DOCS / "plans", PRODUCT_DOCS / "reports", ROOT / "reports"):
+        if base.exists():
+            files += list(base.glob(f"*{task_id}*.md"))
+    files = sorted(files, key=lambda p: p.stat().st_mtime)
     return files[-limit:]
 
 
@@ -170,9 +179,16 @@ def cmd_brief(args: argparse.Namespace) -> int:
     board = ROOT / "BOARD.md"
     if board.exists():
         parts += ["## BOARD.md", board.read_text(encoding="utf-8").strip(), ""]
-    knowledge = ROOT / "KNOWLEDGE.md"
+    knowledge = PRODUCT_DOCS / "KNOWLEDGE.md"
+    if not knowledge.exists():
+        knowledge = ROOT / "KNOWLEDGE.md"
     if knowledge.exists():
         parts += ["## KNOWLEDGE.md", knowledge.read_text(encoding="utf-8").strip(), ""]
+    risks = PRODUCT_DOCS / "RISKS.md"
+    if not risks.exists():
+        risks = ROOT / "RISKS.md"
+    if risks.exists():
+        parts += ["## RISKS.md", risks.read_text(encoding="utf-8").strip(), ""]
     for report in latest_reports(args.task):
         parts += [
             f"## Report: {report.name}",

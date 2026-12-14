@@ -4,7 +4,7 @@
 
 | Task | Title | Status | Owner | Reviewer | Gate | Latest artifact |
 |---|---|---|---|---|---|---|
-| T-001 | au 500ms 快照录制器 | planning | planner → developer | reviewer | gatekeeper | `tasks/T-001-au-recorder.md` |
+| T-001 | au 500ms 快照录制器 | planning | planner → developer | reviewer | gatekeeper | [docs/tasks/T-001-au-recorder.md](https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md) |
 
 ## 状态图例
 
