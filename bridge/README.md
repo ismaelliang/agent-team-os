@@ -41,7 +41,7 @@ Feishu event -> Bridge -> Router -> Runner -> claude -p
 - agent 不拿交易凭证；产品 repo 与凭证目录隔离。
 - 每个角色独立工具白名单与 git author；reviewer 只读。
 - Bridge 审计日志：谁触发、哪个 role、哪个 session、哪条消息、花了多少 token。
-- 审批/授权只认人类 user_id；平台事实是 review/merge；agent 不持有平台写凭证；代执行走 Action Broker（见 `docs/IDENTITY_AND_EXECUTION.md`）。
+- 审批/授权只认人类 user_id；平台事实是 review/merge；当前弱规则：agent 可 push/开 PR/评论，approve/merge/tag 由人（见 `docs/IDENTITY_AND_EXECUTION.md`）。
 
 ## 服务器部署
 

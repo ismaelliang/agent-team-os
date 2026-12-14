@@ -116,7 +116,7 @@ SPEC / ADR / reports / commits。
 8. 审批人身份用平台账号，不用 commit author；agent 可以 author，人类 review/merge 才是审批。
 9. 平台不可用时 fail closed：不得用旧快照/旧缓存代替事实。报告快照写入 `reports/APPROVALS-<ts>.json`，带 `raw_url`，一次性、不回流。
 10. Review 分层、身份模型（author ≠ approver）、Action Broker、GitLab 对应见 `docs/IDENTITY_AND_EXECUTION.md`。
-11. 当前单账号项目：不点 approve；人 merge 是审批事实；agent 不持有平台写凭证；代执行走 Action Broker（若启用）。
+11. 当前弱规则：agent 可 push/开 PR；不点 approve；人 merge 是审批事实；approve/merge/tag 由人或后续 Action Broker 执行。
 
 ## 5. 共享信息协议
 
@@ -143,7 +143,7 @@ reporter --PROGRESS / DELIVERY--> leader (approval)
 - reviewer 的 must-fix 未关闭，不得进入 gate。
 - gatekeeper 的 fail 未修复，不得合入/部署。
 - reporter 的交付报告必须附 gate 与 live run 证据。
-- 平台写操作（merge/approve/tag）由人或 Action Broker 执行；飞书回复只是意图。
+- agent 可 push/开 PR/评论；approve/merge/tag 由人或后续 Action Broker 执行；飞书回复只是意图。
 
 ## 7. 状态与命名
 

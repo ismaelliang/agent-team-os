@@ -65,8 +65,15 @@
 - 用平台账号（`review.user.login` / `merged_by.login` / GitLab `user.username`）作为审批人，不用 commit author。
 - agent 可以是 commit author（`developer-agent`），但**人类 merge/review 才是审批**。
 - **author ≠ approver**：同一身份不能批准自己的 PR；agent 要在平台 approve，需要独立 App/bot。当前单账号项目不点 approve，人 merge 是事实。
-- agent 不持有平台写凭证；需要代执行时走 Action Broker（见 `docs/IDENTITY_AND_EXECUTION.md`）。
+- 当前弱规则：agent 可 push/开 PR/评论；approve/merge/tag 由人或后续 Action Broker 执行（见 `docs/IDENTITY_AND_EXECUTION.md`）。
 - 需要更强身份时：commit signing、SSO、required reviewers、CODEOWNERS。
+
+### 写操作边界（当前弱规则）
+
+- agent：push / 开 PR / 评论 ✅；approve / merge / tag ❌。
+- 人：approve / merge / tag ✅；最终责任在人。
+- 当前单账号用本机凭证，属于**流程约束**，不是硬权限隔离；硬隔离需 GitHub App / 分支保护 / Pro，暂不做。
+- 逐角色权限矩阵见 `TEAM.md` §“Agent 权限矩阵（当前弱规则）”。
 
 ## 4. 角色、权限、隔离（在哪改）
 
@@ -83,7 +90,7 @@
 - 权限：`profile.yaml` 的 `allowed_tools` / `permission_mode`，runner 转成 `--allowedTools`。
 - 隔离：一个任务一个 worktree；生产环境再加独立 OS 用户/容器、只读凭证、独立 git 身份。
 - 修改角色：改 `agents/<role>/{profile.yaml,IDENTITY,SOUL,AGENTS,TOOLS,USER}`；下一次 `teamctl brief` 自动生效。
-- 平台写操作（merge/approve/tag）只能由人或 Action Broker 执行；agent 默认无平台写凭证。
+- 当前弱规则：agent 可 push/开 PR/评论；approve/merge/tag 只能由人或后续 Action Broker 执行。
 
 ## 5. 流程怎么改（meta）
 

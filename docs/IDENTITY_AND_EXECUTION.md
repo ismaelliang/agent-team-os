@@ -1,7 +1,7 @@
 # 身份、Review 与平台执行
 
 > 事实在 Git/GitHub/GitLab：PR review / merge、commit、tag/release、CI 日志。
-> 本地不维护审批账本，不做持续同步；agent 不持有平台写凭证。
+> 本地不维护审批账本，不做持续同步；当前弱规则：agent 可 push/开 PR/评论，approve/merge/tag 由人。
 
 ## 1. Review 分层
 
@@ -21,7 +21,7 @@
 
 | 模型 | Author | Reviewer | Approver / Merge | 需要 GitHub App |
 |---|---|---|---|---|
-| 当前单账号 | 人 | 本地 reviewer + Actions bot | 人 merge | 0 |
+| L0（当前单账号） | `developer-agent`（commit/push/PR；平台 actor 取决于凭证） | 本地 reviewer + Actions 评论 | 人 review/merge | 0 |
 | 一个 App + 人 | developer App | 本地 reviewer + Actions bot | 人 | 1 |
 | 两个 App | developer App | reviewer App | 小 feat：reviewer App；关键：人 | 2 |
 | Service Account | service account | 人 / 本地 | 人 | 0（看政策） |
@@ -34,15 +34,15 @@
   - GitHub App installation token：身份是持久的 `app[bot]`；token 有效期约 1 小时，broker 用 App 私钥按需刷新；推荐自动化身份。
   - GitHub Actions `GITHUB_TOKEN`：`github-actions[bot]`；workflow 内自动注入；按 `permissions` 限量。
   - GitLab：Project/Group Access Token（项目 bot 身份）、CI_JOB_TOKEN（pipeline 内）。
-- 当前项目：不建 App；人 push/merge；`merged_by=ismaelliang` 是审批事实；agent 只读 + 本地 reviewer + Actions 评论。
+- 当前项目：不建 App；agent 用本机凭证 push/开 PR（平台 actor 可能是用户）；人 review/merge；`merged_by=ismaelliang` 是审批事实；本地 reviewer + Actions 评论。
 
-## 3. Action Broker（代执行写操作）
+## 3. Action Broker（可选的代执行机制）
 
-**定义**：受控服务/CLI，持有平台凭证，代理 agent 执行窄写操作（merge/approve/tag/comment）。
+**定义**：可选服务/CLI，持有高权限凭证，代理 agent 执行 merge/approve/tag 等人工授权动作；当前弱规则不启用，push/PR 由 agent 直接执行。
 
 **原则**：
 
-- agent 不持有 token；token 不进 prompt、日志、agent 环境。
+- 弱规则下 agent 用本机凭证（技术上可 merge，但流程禁止）；若启用 broker，broker 的 token 不进 prompt、日志、agent 环境。
 - 请求必须结构化：action + repo + PR + `expected_head_sha` + gate + 请求人。
 - broker 校验：请求人白名单（飞书 user_id / 人类账号）、PR 当前 head SHA 与卡片一致、CI / agent-review 绿、gate 匹配、动作白名单、幂等。
 - 失败 fail closed；不猜、不重试写操作。
@@ -51,7 +51,7 @@
   - 要平台记录“人”：broker 用人的 fine-grained PAT（需公司政策允许），或人自己 merge。
   - 公司不给 bot 账号：用 GitHub App（`app[bot]`）或 service account；平台记录 bot。
   - CI 内：`GITHUB_TOKEN`。
-- 当前未实现；当前项目人手动 merge，不需要 broker。
+- 当前未实现；当前项目人手动 merge，不需要 broker；agent 可 push/开 PR。
 
 ## 4. GitLab 对应
 
