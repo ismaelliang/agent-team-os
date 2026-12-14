@@ -115,8 +115,9 @@ SPEC / ADR / reports / commits。
 7. 飞书/CC 聊天里的“批准/修改/拒绝”只是意图/通知；最终审批必须以平台记录为准。
 8. 审批人身份用平台账号，不用 commit author；agent 可以 author，人类 review/merge 才是审批。
 9. 平台不可用时 fail closed：不得用旧快照/旧缓存代替事实。报告快照写入 `reports/APPROVALS-<ts>.json`，带 `raw_url`，一次性、不回流。
-10. Review 分层、身份模型（author ≠ approver）、Action Broker、GitLab 对应见 `docs/IDENTITY_AND_EXECUTION.md`。
-11. 当前单账号项目：不点 approve；人 merge 是审批事实；agent 不持有平台写凭证；代执行走 Action Broker（若启用）。
+10. Review 分层、身份模型（author ≠ approver）、merge-bot（简化 Action Broker）、GitLab 对应见 `docs/IDENTITY_AND_EXECUTION.md`。
+11. 当前弱规则：agent 可 push/开 PR；不点 approve；merge 可直接由人点，或 @merge-bot 命令执行；approve/merge/tag 由人或 merge-bot 执行。
+12. Merge 执行：人可直接 merge，或在飞书 @merge-bot 发 `merge <repo>#<pr> [confirm <head_sha_prefix>]`；bot 校验发送者/open_id、PR open、head SHA、checks/gate 后执行 merge，并在 PR 写审计评论；`@` 是意图，merge 记录是事实。
 
 ## 5. 共享信息协议
 
@@ -143,7 +144,7 @@ reporter --PROGRESS / DELIVERY--> leader (approval)
 - reviewer 的 must-fix 未关闭，不得进入 gate。
 - gatekeeper 的 fail 未修复，不得合入/部署。
 - reporter 的交付报告必须附 gate 与 live run 证据。
-- 平台写操作（merge/approve/tag）由人或 Action Broker 执行；飞书回复只是意图。
+- agent 可 push/开 PR/评论；approve/merge/tag 由人或 merge-bot 执行；飞书 @ 是意图，平台 merge 记录是事实。
 
 ## 7. 状态与命名
 

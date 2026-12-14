@@ -40,7 +40,7 @@
 
 ## 3. 飞书提醒与审批
 
-> Review 分层、身份模型、Action Broker、GitLab 对应见 `docs/IDENTITY_AND_EXECUTION.md`。
+> Review 分层、身份模型、merge-bot（简化 Action Broker）、GitLab 对应见 `docs/IDENTITY_AND_EXECUTION.md`。
 
 ### 审批事实层级（code as truth）
 
@@ -65,8 +65,24 @@
 - 用平台账号（`review.user.login` / `merged_by.login` / GitLab `user.username`）作为审批人，不用 commit author。
 - agent 可以是 commit author（`developer-agent`），但**人类 merge/review 才是审批**。
 - **author ≠ approver**：同一身份不能批准自己的 PR；agent 要在平台 approve，需要独立 App/bot。当前单账号项目不点 approve，人 merge 是事实。
-- agent 不持有平台写凭证；需要代执行时走 Action Broker（见 `docs/IDENTITY_AND_EXECUTION.md`）。
+- 当前弱规则：agent 可 push/开 PR/评论；approve/merge/tag 由人或 merge-bot（简化 Action Broker）执行（见 `docs/IDENTITY_AND_EXECUTION.md`）。
 - 需要更强身份时：commit signing、SSO、required reviewers、CODEOWNERS。
+
+### 写操作边界（当前弱规则）
+
+- agent：push / 开 PR / 评论 ✅；approve / merge / tag ❌。
+- 人：approve / merge / tag ✅；最终责任在人。
+- 当前单账号用本机凭证，属于**流程约束**，不是硬权限隔离；硬隔离需 GitHub App / 分支保护 / Pro，暂不做。
+- 逐角色权限矩阵见 `TEAM.md` §“Agent 权限矩阵（当前弱规则）”。
+
+### Merge Bot（简化 Action Broker）
+
+- 人在飞书群 @merge-bot：`merge <owner>/<repo>#<pr> [confirm <head_sha_prefix>]`
+- bot 校验：发送者 open_id 白名单、PR open、head SHA、checks/gate、confirm SHA；失败 fail closed。
+- 通过后：merge（pinned to head SHA）、PR 审计评论、群里回复结果。
+- `@` 是审批意图；GitHub merge 记录（`merged_by` + `merge_commit_sha`）是审批事实。
+- reviewer 仍只评审；merge-bot 是执行器，不是 approver。关键 PR 必须带 `confirm <head_sha_prefix>`。
+- bot 名称可以是 `@agent-team-bridge` 或专用 `@merge-bot`；上面用角色名。
 
 ## 4. 角色、权限、隔离（在哪改）
 
@@ -83,7 +99,7 @@
 - 权限：`profile.yaml` 的 `allowed_tools` / `permission_mode`，runner 转成 `--allowedTools`。
 - 隔离：一个任务一个 worktree；生产环境再加独立 OS 用户/容器、只读凭证、独立 git 身份。
 - 修改角色：改 `agents/<role>/{profile.yaml,IDENTITY,SOUL,AGENTS,TOOLS,USER}`；下一次 `teamctl brief` 自动生效。
-- 平台写操作（merge/approve/tag）只能由人或 Action Broker 执行；agent 默认无平台写凭证。
+- 当前弱规则：agent 可 push/开 PR/评论；approve/merge/tag 只能由人或 merge-bot（简化 Action Broker）执行。
 
 ## 5. 流程怎么改（meta）
 
@@ -97,7 +113,7 @@
 | 改问题路由 | 本文件 §2 + `PROTOCOL.md` 交接表 | 构造一类问题看它去哪 |
 | 改审批人 | 本文件门禁表 + `CHARTER.md` RACI | `query_approvals.py` / 平台 review/merge |
 | 改 review 分层 / 是否要 GitHub approve | 本文件 §3 + `PROTOCOL.md` §4 + `docs/IDENTITY_AND_EXECUTION.md` | 跑一个 PR 看 check/review/merge |
-| 改代执行/凭证/Action Broker | `docs/IDENTITY_AND_EXECUTION.md` + broker 配置 | 用测试 PR 验证 head SHA 绑定 / fail closed |
+| 改 merge-bot / 代执行 / 凭证 | `docs/IDENTITY_AND_EXECUTION.md` + merge-bot 配置 | 用测试 PR 验证 head SHA 绑定 / fail closed |
 | 改流程本身 | 提一个 `docs/adr/process-*.md`，人批准后 commit | git 可回滚 |
 
 原则：**流程变更=代码变更**，走 PR/commit，人批准；agent 只能提议，不能自己改门禁。
