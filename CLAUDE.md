@@ -1,0 +1,27 @@
+# Agent Team — CC 入口
+
+> 这是 human-agent team 的 meta 层。CC 在本仓库工作时先读这里。
+
+## 必读
+
+@GATES.md
+@CHARTER.md
+@PROTOCOL.md
+
+## 硬规则
+
+- 流程变更 = 代码变更：先给 diff / ADR，人批准后再 commit。
+- agent 不自批、不合并、不改门禁；最终责任在人。
+- 任务卡 `goal / non-goals / acceptance` 是范围锚点。
+- 共享文件单写者：BOARD / KNOWLEDGE / 报告不并发写。
+- 不提交密钥、凭证、真实账号。
+
+## 索引
+
+- 角色档案：`agents/<role>/`
+- 任务卡：`tasks/`
+- 报告 / 评审 / 证据：`reports/`、`reviews/`、`evidence/`
+- 本地总线 / 审批：`scripts/teamctl.py`
+- 跑角色：`scripts/run_agent.py --role ... --task ... --live`
+- GitHub 流程：`docs/GIT_WORKFLOW.md`
+- 飞书接入：`docs/FEISHU_SETUP.md`
