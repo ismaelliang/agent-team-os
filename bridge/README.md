@@ -23,7 +23,7 @@ Feishu event -> Bridge -> Router -> Runner -> claude -p
 2. **feishu_webhook**：群自定义机器人 webhook；单向通知（计划/进度/交付卡）。需要群设置里生成 webhook URL。
 3. **feishu_app**：自建应用（app_id/app_secret）；双向 bot（收消息、卡片按钮审批）。需要开放平台权限与事件订阅。
 
-当前环境没有安装 lark skill / MCP，也没有飞书凭证；先跑 `local`，拿到凭证后切 transport。
+当前已创建飞书自建应用 `agent-team-bridge` 并打通发送/读消息；Bridge daemon（事件监听/路由）尚未实现；`local` 总线与脚本可用。
 
 ## 真实飞书接入步骤（feishu_app）
 
@@ -33,7 +33,7 @@ Feishu event -> Bridge -> Router -> Runner -> claude -p
 4. 把应用加入目标群；记录 `chat_id`、`app_id`、`app_secret`。
 5. 配置 `bridge/config.yaml`：`transport: feishu_app`，每个 bot 的 `app_id` 映射到一个 agent role。
 6. 启动 Bridge（systemd），在群里 @bot 发任务；审批按钮只对 `me` / `leader` 的 user_id 生效。
-7. 所有审批写入 `bus/approvals.jsonl`；最终合入/部署仍由人执行。
+7. 飞书只做通知/意图；审批事实在 GitHub/GitLab；不写本地审批账本；最终合入/部署仍由人执行（或经 Action Broker 代执行并审计）。
 
 ## 安全
 
@@ -41,7 +41,7 @@ Feishu event -> Bridge -> Router -> Runner -> claude -p
 - agent 不拿交易凭证；产品 repo 与凭证目录隔离。
 - 每个角色独立工具白名单与 git author；reviewer 只读。
 - Bridge 审计日志：谁触发、哪个 role、哪个 session、哪条消息、花了多少 token。
-- 审批只认人类 user_id；agent 的“通过”不进审批日志。
+- 审批/授权只认人类 user_id；平台事实是 review/merge；agent 不持有平台写凭证；代执行走 Action Broker（见 `docs/IDENTITY_AND_EXECUTION.md`）。
 
 ## 服务器部署
 

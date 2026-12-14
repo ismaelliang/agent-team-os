@@ -25,6 +25,14 @@
 2. **Agent 分身（`agent-review.yml`）**：GitHub Actions 的确定性评审，检查 commit 规范、`src/` 是否带测试、PR 体积、Test evidence、secret 扫描；在 PR 留评论 + label。**不是 approval**。
 3. **人类负责人**：本地 reviewer agent（LLM）已做过语义评审；最终由人在 PR 上完成合并/发布审批。责任挂在人身上。
 
+### Review vs Approve
+
+- 本地 reviewer agent（LLM）做语义评审（不需要 GitHub 身份）。
+- GitHub Actions `agent-review` 只发评论/label（`github-actions[bot]`，不是 approval）。
+- 平台 review/approve 需要身份；当前单账号不能自批，所以不点 approve，人 merge 是审批事实。
+- 需要 agent approve 小 feat 时：author 与 reviewer 必须是不同身份（两个 GitHub App/bot）。
+- 详见 `IDENTITY_AND_EXECUTION.md`。
+
 ## 已实践的方法
 
 - Git worktree 隔离（developer 在 `.worktrees/T-002`，不碰主检出）
@@ -54,12 +62,15 @@
 
 - GitHub 不允许作者批准自己的 PR。
 - 当前：agent 分身只发评论 + label（`agent-review:pass`），人类合并即最终审批。
-- 要真正双身份：新增一个 bot GitHub 账号（或 GitHub App），设为 collaborator，让 bot 对 `feat/*` PR 做 approve，人类只审关键 `main` PR。
+- 公司一般不给 bot 单独开 Git 用户账号：用 GitHub App（不是用户账号）或 service account；GitLab 用 Project/Group Access Token / CI_JOB_TOKEN。
+- 要 agent 在平台 approve：reviewer 需要与 author 不同的独立身份（第二个 App/bot）；是否计入 required reviews 取决于仓库设置。
+- 代执行：Action Broker 持有凭证、校验请求人/PR/head SHA/CI/gate、只做窄动作；agent 不碰 token。
+- 当前项目：不建 App，人 push/merge；`merged_by=ismaelliang` 是事实。
 
 ## 下一步可选
 
 - 选 branch protection 方案（public sandbox / public repo / Pro / advisory）
-- 增加 bot reviewer 身份，落地“agent approve 小 feat、人类 approve 关键 PR”
+- 需要时用 GitHub App 做 reviewer 身份（不用单独 Git 用户账号），落地“agent approve 小 feat、人类 approve 关键 PR”
 - 把本地 LLM reviewer 接成 GitHub Action（用 DeepSeek API），做语义评审而不只是确定性检查
 - 演练 hotfix 流程
 - 把 team repo 也推到 GitHub（private），让团队 OS 可远程协作

@@ -39,7 +39,7 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
           │
           ▼
   共享事实
-    ├─ 产品 repo：代码 + 测试（唯一真相）
+    ├─ 产品 repo：代码 + 测试 + PR/merge（平台事实）
     ├─ team repo：CHARTER / PROTOCOL / BOARD / KNOWLEDGE / REPORTS
     └─ agent 私有 MEMORY：个人笔记，不是决策依据
 ```
@@ -51,6 +51,13 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
 - **Bridge**：唯一需要 7×24 的进程。systemd 守护；重启后从会话库恢复。
 - **Server**：Bridge 放在一直在线的服务器；产品 repo、worktree、conda 环境在同一台机器。交易凭证与 agent 环境隔离，agent 不拿实盘下单权限。
 - **不要**为每个 bot 常开一个 CLI：状态、并发、升级都难管。一个 bot 也可以路由多个角色；一个角色也可以有多个 bot（例如 planner 与 reporter 分开）。
+
+## 平台执行与身份
+
+- 审批事实：GitHub/GitLab 的 PR review/merge、commit、tag/release、CI。
+- 本地 bus/飞书只是协调/通知；不维护审批账本。
+- agent 不持有平台写凭证；写操作由人或 Action Broker 执行。
+- 身份模型（单账号、App、双 App、service account）与 GitLab 对应：`docs/IDENTITY_AND_EXECUTION.md`。
 
 ## 共同信息怎么做到“共享但不污染”
 
@@ -75,4 +82,4 @@ leader 不读代码、不做具体实现；reporter 负责把信息压缩成一�
 | 工作区 | developer 用独立 worktree；reviewer/gatekeeper 只读主检出或只读副本 |
 | 记忆 | `agents/<role>/MEMORY.md`；共享知识只读 |
 | 汇报线 | `profile.yaml` 的 `reports_to`；RACI 在 `CHARTER.md` |
-| 审批 | `can_approve: false` 全员；只有 `me` / `leader` 能批准 |
+| 审批 | `can_approve: false` 全员；只有 `me` / `leader` 能批准；平台写操作走人或 Action Broker |
