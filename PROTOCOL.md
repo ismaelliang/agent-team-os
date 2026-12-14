@@ -116,6 +116,9 @@ SPEC / ADR / reports / commits。
 
 4. 飞书侧：审批卡片按钮只对白名单 user_id 生效；Bridge 校验后写审批日志。
 5. **agent 不能调用 approve**；reviewer / gatekeeper 的“通过”只是证据，不是审批。
+6. **事实以代码平台为准**：PR review / merge（`review user`、`merged_by`、`merge_commit_sha`）、commit、tag/release、CI 日志是事实；`bus/approvals.jsonl` 是派生索引，由 `scripts/sync_approvals.py` 从平台重建，不手写。
+7. 飞书/CC 聊天里的“批准/修改/拒绝”只是意图/通知；最终审批必须以平台记录为准。
+8. 审批人身份用平台账号，不用 commit author；agent 可以 author，人类 review/merge 才是审批。
 
 ## 5. 共享信息协议
 

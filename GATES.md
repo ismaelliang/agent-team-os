@@ -40,12 +40,29 @@
 
 ## 3. 飞书提醒与审批
 
+### 审批事实层级（code as truth）
+
+1. **事实来源**：GitHub/GitLab 的 PR review / merge 记录（`review user`、`merged_by`、`merge_commit_sha`、时间）、commit、tag/release、CI 日志。
+2. **派生索引**：`bus/approvals.jsonl`、`BOARD.md`、`KNOWLEDGE.md`。它们可以由脚本从平台事实重建，**不手写、不以它们为准**。
+3. **通知/意图**：飞书群消息、CC 聊天里的“批准/修改/拒绝”。它们是沟通，不是最终事实。
+
+冲突时以平台事实为准；`approvals.jsonl` 由 `scripts/sync_approvals.py` 物化。
+非代码门禁（G0/G1）：SPEC/ADR/任务卡必须提交，批准通过其 PR review/merge 记录；**chat-only 不算审批**。
+
+### 飞书的作用
+
 - 到达 G0/G1/G3 或关键 PR 时，reporter 发**一屏卡片 + 文件**到飞书群，包含：
   - task / gate / 变更摘要 / 证据链接 / PR 链接 / **需要你决定什么**
   - 回复：`批准` / `修改` / `拒绝`
-- 人回复后，`feishu_poll` 读取群消息，记录到 `bus/approvals.jsonl`，再通知下一角色。
-- PR 合并：卡片给 PR 链接和 checks 状态；人点击 GitHub merge（或明确授权后由 agent 执行 `gh pr merge`）。**agent 不自行合并。**
-- 审批记录绑定：`gate + task + artifact + commit SHA + 人`。
+- 飞书回复只表达意图；真正审批由人在 GitHub/GitLab 完成 review/merge，或由 `sync_approvals.py` 从平台回填。
+- PR 合并：卡片给 PR 链接和 checks 状态；人点击 GitHub merge。**agent 不自行合并。**
+- 审批记录绑定：`gate + task + artifact + commit SHA + 平台账号 + raw_url`。
+
+### 身份
+
+- 用平台账号（`review.user.login` / `merged_by.login` / GitLab `user.username`）作为审批人，不用 commit author。
+- agent 可以是 commit author（`developer-agent`），但**人类 merge/review 才是审批**。
+- 需要更强身份时：commit signing、SSO、required reviewers、CODEOWNERS。
 
 ## 4. 角色、权限、隔离（在哪改）
 
