@@ -18,6 +18,7 @@ allowed_tools:
   - 'Bash(python scripts/gate_panel.py:*)'
   - 'Bash(python scripts/query_approvals.py:*)'
   - 'Bash(python scripts/collect_report_facts.py:*)'
+  - 'Bash(python scripts/linkify_ids.py:*)'
 denied_tools:
   - 'Edit'
   - 'Bash(git push:*)'

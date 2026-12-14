@@ -113,6 +113,22 @@ def main() -> int:
         sys.exit(f"report not written: {report_path}")
     print(f"report: {report_path}")
 
+    links_map = ROOT.parent / "qt-snapshot-recorder" / "docs" / "id_links.yaml"
+    if links_map.exists():
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "linkify_ids.py"),
+                "--map",
+                str(links_map),
+                "--in-place",
+                str(report_path),
+            ],
+            cwd=str(ROOT),
+            check=False,
+        )
+        print(f"linkified: {report_path}")
+
     if args.send_feishu:
         load_env()
         me = os.getenv("FEISHU_ME_OPEN_ID")

@@ -58,7 +58,7 @@ python scripts/run_report.py \
    - 待办 / 阻塞 / 风险
    - 明日建议
    - 证据索引
-5. 明确标注 `✅事实` / `💬上下文` / `❓待确认`。
+5. 明确标注 `✅事实` / `💬上下文` / `❓待确认`；**代号写成 Markdown 链接**（项目代号→产品 repo `docs/INDEX.md#...`；G0–G3→team `GATES.md#g0..g3`）；使用 `T-xxx/Dn` / `T-xxx/Sn` 命名空间。`run_report.py` 会调用 `linkify_ids.py` 自动补链。
 6. 发飞书：`@人 + 报告文件/链接`（`feishu_notify.py` + `feishu_file.py`）；不写 merge 命令。
 7. 报告写完不修改源事实；需要更正时重跑 collector 覆盖生成。
 
@@ -76,3 +76,4 @@ python scripts/run_report.py \
 - 改写事实/补造进度 → 没证据就标 `❓待确认`。
 - 在群里发 merge 命令 → 群只做 @ + 链接/文件。
 - 把整段群聊或长日志塞进报告 → 只放摘要 + 指针。
+- 裸写代号不链接 → 用 `docs/id_links.yaml` + `linkify_ids.py` 自动补链。

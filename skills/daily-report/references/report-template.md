@@ -1,3 +1,5 @@
+> 代号写成 Markdown 链接（如 `[G0](https://github.com/ismaelliang/agent-team-os/blob/main/GATES.md#g0)`）；`run_report.py` 会调用 `linkify_ids.py` 自动补链。
+
 # 日报模板（DAILY）
 
 ```markdown
