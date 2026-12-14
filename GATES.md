@@ -1,0 +1,87 @@
+# Human-Agent Gates
+
+> 人把控的不是每一行代码，而是**目标、方案、关键合入、发布**这四个决策点。
+> Agent 负责生成、检查、汇总；人负责批准与最终责任。
+
+## 1. 门禁地图
+
+| Gate | 名称 | 审批人 | 产物 | 硬规则 |
+|---|---|---|---|---|
+| **G0** | 目标与范围 | leader / me | 任务卡 + PLAN 摘要 | 没有验收标准不进入设计 |
+| **G1** | 方案设计 | **me（技术）** + leader（范围） | SPEC / ADR / 一屏 DESIGN 卡 | **未批准不得写业务代码** |
+| **G2** | 代码与证据 | agent reviewer + gatekeeper；关键 PR 由 me 审 | PR + REVIEW + GATE + evidence | 门禁不过不合并；小 feat 可 agent 审，人合并 |
+| **G3** | 发布 | me / leader | release PR + 部署证据 | 未批准不 tag、不部署 |
+
+### 什么算“关键 PR”（必须人审）
+
+满足任一条：
+
+- 改契约/接口/数据 schema/时间语义
+- 改安全、权限、凭证、部署
+- 跨模块或 > 1.5k 行
+- 涉及生产/实盘/不可逆操作
+- reviewer 标记 `needs-human: architecture|contract|risk`
+
+其余为 small feat：agent reviewer 可给 `pass`，但**合并按钮仍由人点**。
+
+## 2. 问题路由（reviewer 的问题去哪）
+
+| 问题类型 | 先给谁 | 人是否介入 |
+|---|---|---|
+| 实现 bug / 测试缺失 / 边界 | developer | 否（reporter 汇总即可） |
+| 契约/语义/设计歧义 | planner | 是（me 裁定） |
+| 架构取舍 / 不可逆风险 | me | 是 |
+| 范围/交付时间变化 | leader | 是 |
+| nit / 风格 | developer | 否 |
+
+- reviewer **只提问题，不点通过**。
+- reporter 给 leader/me 的是**筛选后的摘要**：blocking、需要人决定、已自动修复，不转发全文。
+- 设计问题打回 planner，代码问题打回 developer；两者都不直接改对方的域。
+
+## 3. 飞书提醒与审批
+
+- 到达 G0/G1/G3 或关键 PR 时，reporter 发**一屏卡片 + 文件**到飞书群，包含：
+  - task / gate / 变更摘要 / 证据链接 / PR 链接 / **需要你决定什么**
+  - 回复：`批准` / `修改` / `拒绝`
+- 人回复后，`feishu_poll` 读取群消息，记录到 `bus/approvals.jsonl`，再通知下一角色。
+- PR 合并：卡片给 PR 链接和 checks 状态；人点击 GitHub merge（或明确授权后由 agent 执行 `gh pr merge`）。**agent 不自行合并。**
+- 审批记录绑定：`gate + task + artifact + commit SHA + 人`。
+
+## 4. 角色、权限、隔离（在哪改）
+
+| 角色 | 能写 | 不能做 | 定义位置 |
+|---|---|---|---|
+| planner | SPEC/ADR/任务卡/PLAN | 写业务代码、点通过、合并 | `agents/planner/` |
+| developer | `src/`、`tests/`、worktree commit | 改团队协议、合并、审批 | `agents/developer/` |
+| reviewer | `reviews/` | 改代码、跑 pytest、审批 | `agents/reviewer/` |
+| gatekeeper | `reports/GATE-*`、`evidence/` | 改代码、改验收标准、审批 | `agents/gatekeeper/` |
+| reporter | `BOARD.md`、`reports/PROGRESS-*`、飞书卡片 | 写代码、审批 | `agents/reporter/` |
+| me | 最终合并/发布/裁定 | — | 人 |
+| leader | 批目标/范围/发布 | 不审实现细节 | 人 |
+
+- 权限：`profile.yaml` 的 `allowed_tools` / `permission_mode`，runner 转成 `--allowedTools`。
+- 隔离：一个任务一个 worktree；生产环境再加独立 OS 用户/容器、只读凭证、独立 git 身份。
+- 修改角色：改 `agents/<role>/{profile.yaml,IDENTITY,SOUL,AGENTS,TOOLS,USER}`；下一次 `teamctl brief` 自动生效。
+
+## 5. 流程怎么改（meta）
+
+流程本身就是版本化代码：
+
+| 想改什么 | 改哪里 | 怎么验证 |
+|---|---|---|
+| 增加一个人工审核节点 | 本文件 + `PROTOCOL.md` + reporter 卡片模板 | 跑一个任务，确认卡在节点 |
+| 改 reviewer 的检查方法 | `agents/reviewer/AGENTS.md` + `TOOLS.md` + `reviews` 模板 | 下一轮 REVIEW 是否覆盖新项 |
+| 改某个 agent 权限 | `agents/<role>/profile.yaml` 的 `allowed_tools` | runner dry-run 看 `--allowedTools` |
+| 改问题路由 | 本文件 §2 + `PROTOCOL.md` 交接表 | 构造一类问题看它去哪 |
+| 改审批人 | 本文件门禁表 + `CHARTER.md` RACI | `teamctl pending` / 审批日志 |
+| 改流程本身 | 提一个 `docs/adr/process-*.md`，人批准后 commit | git 可回滚 |
+
+原则：**流程变更=代码变更**，走 PR/commit，人批准；agent 只能提议，不能自己改门禁。
+
+## 6. 人怎么把控目标
+
+1. 任务卡写死 **goal / non-goals / acceptance**，由人确认（G0）。
+2. 设计卡（G1）必须先说清：架构、技术选型、接口/契约、备选、风险、验证方式。
+3. 每个 slice 只做验收标准内的事；范围变更必须回到 G0。
+4. 人只看 **架构 + 每次验证结果 + 遗留风险**；代码细节由 agent reviewer/gatekeeper 过滤。
+5. 证据包：PLAN/SPEC/ADR/REVIEW/GATE/DELIVERY + commit SHA + 命令输出。

@@ -16,6 +16,7 @@
 | `TEAM.md` | 团队拓扑：人、agent、bot、Bridge、CLI 的关系 |
 | `CHARTER.md` | 使命、原则、RACI、决策权、升级规则 |
 | `PROTOCOL.md` | 消息信封、任务卡、报告模板、审批与交接协议 |
+| `GATES.md` | 人工门禁 G0–G3、问题路由、角色权限、流程修改方法 |
 | `BOARD.md` | 唯一的任务状态板（单写者） |
 | `KNOWLEDGE.md` | 经确认的共享知识（append-only） |
 | `DECISIONS.md` | ADR 索引 |
