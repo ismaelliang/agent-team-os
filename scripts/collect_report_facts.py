@@ -83,6 +83,9 @@ def in_period(value: str, start: datetime, end: datetime) -> bool:
 
 
 def period_bounds(period: str, date_str: str) -> tuple[datetime, datetime]:
+    if period == "status":
+        # Status snapshot: all history up to now (bounded by API per_page limits).
+        return datetime(2000, 1, 1, tzinfo=TZ), datetime.now(TZ) + timedelta(days=1)
     d = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=TZ)
     if period == "day":
         return d, d + timedelta(days=1)
@@ -421,11 +424,12 @@ def main() -> int:
     load_env()
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", default="qt-snapshot-recorder")
-    parser.add_argument("--period", choices=["day", "week", "month"], default="day")
+    parser.add_argument("--period", choices=["day", "week", "month", "status"], default="day")
     parser.add_argument("--date", default=None, help="YYYY-MM-DD (Asia/Shanghai)")
     parser.add_argument("--projects-file", default=str(ROOT / "projects.yaml"))
     parser.add_argument("--out", default=None)
     parser.add_argument("--no-feishu", action="store_true")
+    parser.add_argument("--no-context", action="store_true", help="skip runs/bus/feishu context (for status queries)")
     args = parser.parse_args()
 
     date_str = args.date or datetime.now(TZ).strftime("%Y-%m-%d")
@@ -463,7 +467,7 @@ def main() -> int:
 
     feishu_ctx: list[dict] = []
     feishu_status = "skipped"
-    if not args.no_feishu:
+    if not args.no_feishu and not args.no_context:
         feishu_ctx, feishu_status = collect_feishu(project.get("feishu_chat_env", "FEISHU_CHAT_ID"), start, end)
 
     goal_files = []
@@ -489,8 +493,8 @@ def main() -> int:
         "local_git": collect_local(product_dir, start, end),
         "tasks": collect_tasks(ROOT, product_dir),
         "reports": collect_reports(ROOT, product_dir, start, end),
-        "runs": collect_runs(ROOT, start, end),
-        "bus_context": collect_bus(ROOT, start, end),
+        "runs": [] if args.no_context else collect_runs(ROOT, start, end),
+        "bus_context": [] if args.no_context else collect_bus(ROOT, start, end),
         "feishu_context": feishu_ctx,
         "feishu_status": feishu_status,
         "goal_files": goal_files,

@@ -26,7 +26,7 @@
 - 本地总线 / 审批：`scripts/teamctl.py`
 - 跑角色：`scripts/run_agent.py --role ... --task ... --live`
 - GitHub 流程：`docs/GIT_WORKFLOW.md`
-- 飞书接入：`docs/FEISHU_SETUP.md`
+- 飞书接入：`docs/FEISHU_SETUP.md`；最小 @bot 桥接：`scripts/feishu_bridge.py`（自然语言 -> reporter 现状/进度简报）；状态查询编排：`scripts/query_project_status.py`
 - 日报/周报/月报：`skills/daily-report/SKILL.md`
 - 项目注册：`projects.yaml`
 - 定时报告：`deploy/systemd/agent-team-daily-report.{service,timer}`

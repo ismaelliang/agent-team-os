@@ -1,5 +1,5 @@
 [Unit]
-Description=Agent Team Bridge (Feishu/Lark router for AI teammates)
+Description=Agent Team Bridge (Feishu/Lark group bot for AI teammates)
 After=network-online.target
 Wants=network-online.target
 
@@ -9,7 +9,7 @@ User=agent
 Group=agent
 WorkingDirectory=/opt/agent-team
 EnvironmentFile=/etc/agent-team/bridge.env
-ExecStart=/opt/agent-team/.venv/bin/python -m agent_team_bridge.main serve --config /etc/agent-team/bridge.yaml
+ExecStart=/opt/agent-team/.venv/bin/python scripts/feishu_bridge.py --transport ws
 Restart=always
 RestartSec=5
 TimeoutStopSec=30
