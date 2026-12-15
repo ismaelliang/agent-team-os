@@ -1,0 +1,10 @@
+# ID -> clickable URL (fixture minimal copy)
+links:
+  G0: https://github.com/ismaelliang/agent-team-os/blob/main/GATES.md#g0
+  G1: https://github.com/ismaelliang/agent-team-os/blob/main/GATES.md#g1
+  G2: https://github.com/ismaelliang/agent-team-os/blob/main/GATES.md#g2
+  G3: https://github.com/ismaelliang/agent-team-os/blob/main/GATES.md#g3
+  T-001: https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001
+  T-002: https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-002
+  T-001/S1: https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-s1
+  T-001/D1: https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-d1

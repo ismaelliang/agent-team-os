@@ -1,0 +1,41 @@
+team_repo: ismaelliang/agent-team-os
+
+projects:
+  qt-snapshot-recorder:
+    repo: ismaelliang/qt-snapshot-recorder
+    local_dir: tests/fixtures/view/qt_repo
+    default_branch: develop
+    release_branch: main
+    feat_branch_prefix: feat/
+    gates: [G0, G1, G2, G3]
+    ci_checks: [ci, agent-review]
+    goal_files:
+      - docs/SPEC.md
+      - docs/process/T-002/G0-requirements.md
+    kind: product
+    view:
+      goal_files: [docs/INDEX.md, docs/plans/PLAN-001.md, docs/SPEC.md]
+      task_globs: [docs/tasks/T-*.md]
+      plan_globs: [docs/plans/PLAN-*.md]
+      review_globs: [docs/reviews/REVIEW-*.md]
+      gate_globs: [docs/reports/GATE-*.md]
+      evidence_globs: [docs/evidence/*/*]
+      risk_files: [docs/RISKS.md]
+      knowledge_files: [docs/KNOWLEDGE.md]
+      max_fanout: 10
+    feishu_chat_env: FEISHU_CHAT_ID
+
+  agent-team-os:
+    repo: ismaelliang/agent-team-os
+    local_dir: tests/fixtures/view/team_repo
+    default_branch: main
+    kind: meta
+    goal_files: [README.md, CHARTER.md, INDEX.md]
+    view:
+      position_from: README.md
+      task_globs: []
+      plan_globs: [docs/plans/PLAN-*.md]
+      adr_globs: [docs/adr/ADR-*.md]
+      evidence_globs: [evidence/*/*]
+      gate_globs: [reports/GATE-*.md]
+      review_globs: [reviews/REVIEW-*.md]

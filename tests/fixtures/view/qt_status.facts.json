@@ -1,0 +1,255 @@
+{
+  "generated_at": "2026-12-15T17:00:00+08:00",
+  "period": {
+    "type": "status",
+    "date": "2026-12-15",
+    "start": "2000-01-01T00:00:00+08:00",
+    "end": "2026-12-16T00:00:00+08:00"
+  },
+  "project": {
+    "name": "qt-snapshot-recorder",
+    "repo": "ismaelliang/qt-snapshot-recorder",
+    "team_repo": "ismaelliang/agent-team-os",
+    "local_dir": "tests/fixtures/view/qt_repo",
+    "default_branch": "develop",
+    "release_branch": "main",
+    "gates": ["G0", "G1", "G2", "G3"],
+    "ci_checks": ["ci", "agent-review"]
+  },
+  "github": {
+    "merged_prs": [
+      {
+        "number": 1,
+        "title": "T-002 minimal module + CI/agent review gate",
+        "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/1",
+        "state": "closed",
+        "merged": true,
+        "merged_at": "2026-12-14T10:00:00+08:00",
+        "merged_by": "ismaelliang",
+        "merge_commit_sha": "d6c758a",
+        "base": "develop",
+        "head": "feat/T-002",
+        "head_sha": "cda11ce",
+        "labels": [],
+        "additions": 969,
+        "deletions": 0,
+        "changed_files": 5,
+        "created_at": "2026-12-14T09:00:00+08:00",
+        "updated_at": "2026-12-14T10:00:00+08:00",
+        "files": [
+          "src/qt_snapshot_recorder/models.py",
+          "src/qt_snapshot_recorder/grid.py",
+          "tests/test_grid.py",
+          "tests/fixtures/au_500ms.jsonl",
+          "pyproject.toml"
+        ],
+        "files_truncated": false,
+        "body_excerpt": "Implements T-002 QuoteSnapshot and 500ms grid audit (A1-A6).",
+        "reviews": [
+          {
+            "user": "ismaelliang",
+            "state": "APPROVED",
+            "submitted_at": "2026-12-14T09:50:00+08:00",
+            "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/1#pullrequestreview-1"
+          }
+        ],
+        "checks": [
+          {
+            "name": "ci",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/actions/runs/1"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Merge PR #2: release v0.1.0 (T-002)",
+        "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/2",
+        "state": "closed",
+        "merged": true,
+        "merged_at": "2026-12-14T12:00:00+08:00",
+        "merged_by": "ismaelliang",
+        "merge_commit_sha": "d1e0f1bbc6ac930c4f75d84c90e822a11f90a635",
+        "base": "main",
+        "head": "release/2026.12",
+        "head_sha": "d1e0f1b",
+        "labels": [],
+        "additions": 5,
+        "deletions": 0,
+        "changed_files": 2,
+        "created_at": "2026-12-14T11:30:00+08:00",
+        "updated_at": "2026-12-14T12:00:00+08:00",
+        "files": [
+          "pyproject.toml",
+          "README.md"
+        ],
+        "files_truncated": false,
+        "body_excerpt": "Release v0.1.0 for T-002 workflow demo module.",
+        "reviews": [
+          {
+            "user": "ismaelliang",
+            "state": "APPROVED",
+            "submitted_at": "2026-12-14T11:50:00+08:00",
+            "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/2#pullrequestreview-2"
+          }
+        ],
+        "checks": [
+          {
+            "name": "ci",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/actions/runs/2"
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "docs(T-002): add G0 requirements",
+        "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/5",
+        "state": "closed",
+        "merged": true,
+        "merged_at": "2026-12-15T09:00:00+08:00",
+        "merged_by": "ismaelliang",
+        "merge_commit_sha": "96d5e63",
+        "base": "develop",
+        "head": "gate/T-002-g0",
+        "head_sha": "96d5e63",
+        "labels": [],
+        "additions": 120,
+        "deletions": 0,
+        "changed_files": 1,
+        "created_at": "2026-12-15T08:30:00+08:00",
+        "updated_at": "2026-12-15T09:00:00+08:00",
+        "files": [
+          "docs/process/T-002/G0-requirements.md"
+        ],
+        "files_truncated": false,
+        "body_excerpt": "T-002 G0 requirements and approval checklist.",
+        "reviews": [
+          {
+            "user": "ismaelliang",
+            "state": "APPROVED",
+            "submitted_at": "2026-12-15T08:55:00+08:00",
+            "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/5#pullrequestreview-5"
+          }
+        ],
+        "checks": [
+          {
+            "name": "ci",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/actions/runs/5"
+          }
+        ]
+      },
+      {
+        "number": 8,
+        "title": "docs: migrate project docs to product repo",
+        "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/8",
+        "state": "closed",
+        "merged": true,
+        "merged_at": "2026-12-15T14:00:00+08:00",
+        "merged_by": "ismaelliang",
+        "merge_commit_sha": "5f083ba",
+        "base": "develop",
+        "head": "docs/migrate-project-docs",
+        "head_sha": "5f083ba",
+        "labels": [],
+        "additions": 200,
+        "deletions": 12,
+        "changed_files": 2,
+        "created_at": "2026-12-15T13:00:00+08:00",
+        "updated_at": "2026-12-15T14:00:00+08:00",
+        "files": [
+          "docs/INDEX.md",
+          "docs/SPEC.md"
+        ],
+        "files_truncated": false,
+        "body_excerpt": "Move project-level docs under docs/.",
+        "reviews": [
+          {
+            "user": "ismaelliang",
+            "state": "APPROVED",
+            "submitted_at": "2026-12-15T13:55:00+08:00",
+            "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/8#pullrequestreview-8"
+          }
+        ],
+        "checks": [
+          {
+            "name": "ci",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/actions/runs/8"
+          }
+        ]
+      }
+    ],
+    "open_prs": [],
+    "releases": [
+      {
+        "tag_name": "v0.1.0",
+        "name": "v0.1.0 — T-002 workflow demo",
+        "created_at": "2026-12-14T12:00:00+08:00",
+        "published_at": "2026-12-14T12:05:00+08:00",
+        "html_url": "https://github.com/ismaelliang/qt-snapshot-recorder/releases/tag/v0.1.0",
+        "target_commitish": "main",
+        "commit_sha": "d1e0f1bbc6ac930c4f75d84c90e822a11f90a635",
+        "commit_sha_source": "github",
+        "commit_sha_error": null
+      }
+    ],
+    "commits": []
+  },
+  "team_github": {
+    "merged_prs": [],
+    "open_prs": []
+  },
+  "local_git": {
+    "path": "tests/fixtures/view/qt_repo",
+    "branch": "develop",
+    "head": "5f083ba0b64271b31e10ff0b7f3b0471e81ed0da",
+    "status_short": [],
+    "worktrees": [],
+    "commits": []
+  },
+  "team_head": "main@ddb4980",
+  "tasks": [
+    {
+      "path": "docs/tasks/T-001-au-recorder.md",
+      "title": "T-001 au 500ms 快照录制器",
+      "status": "planning",
+      "owner": "planner（规划）→ developer（实现）",
+      "reviewer": "reviewer",
+      "gate": "gatekeeper",
+      "mtime": "2026-12-14T10:00:00+08:00"
+    },
+    {
+      "path": "docs/tasks/T-002-workflow-demo.md",
+      "title": "T-002 走通 agent 工作流：最小可验证模块",
+      "status": "ready",
+      "owner": "developer",
+      "reviewer": "reviewer",
+      "gate": "gatekeeper",
+      "mtime": "2026-12-14T10:00:00+08:00"
+    }
+  ],
+  "reports": {
+    "gates": [],
+    "reviews": [],
+    "plans": []
+  },
+  "runs": [],
+  "bus_context": [],
+  "feishu_context": [],
+  "feishu_status": "skipped",
+  "goal_files": [
+    {"path": "tests/fixtures/view/qt_repo/docs/SPEC.md", "exists": true, "bytes": 42},
+    {"path": "tests/fixtures/view/qt_repo/docs/process/T-002/G0-requirements.md", "exists": true, "bytes": 42}
+  ],
+  "sources": {
+    "facts": "GitHub PR/merge/review/checks/release/commits + local git + tasks/gates/reviews",
+    "context": "Feishu messages + agent runs + bus messages (not approval facts)",
+    "approval_fact": "GitHub review/merge records only"
+  }
+}
