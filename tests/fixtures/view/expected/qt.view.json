@@ -6,6 +6,7 @@
     "generated_at": "2026-12-15T17:00:00+08:00",
     "head": "develop@5f083ba",
     "link_issues": [],
+    "missing": [],
     "platform_status": "ok",
     "polish": {
       "enabled": false,
@@ -1294,6 +1295,17 @@
           "sha": null,
           "type": "doc",
           "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/KNOWLEDGE.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/adr",
+          "meta": {},
+          "path": "docs/adr",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/tree/develop/docs/adr"
         },
         {
           "anchor": "",
@@ -2945,7 +2957,7 @@
           "repo": "ismaelliang/qt-snapshot-recorder",
           "sha": null,
           "type": "evidence",
-          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/evidence/T-002"
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/tree/develop/docs/evidence/T-002"
         }
       ],
       "status": "3 files",
@@ -3392,7 +3404,7 @@
           "path": "src/qt_snapshot_recorder/grid.py",
           "repo": "ismaelliang/qt-snapshot-recorder",
           "sha": null,
-          "type": "doc",
+          "type": "url",
           "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/src/qt_snapshot_recorder/grid.py"
         }
       ],
@@ -3440,7 +3452,7 @@
           "path": "src/qt_snapshot_recorder/models.py",
           "repo": "ismaelliang/qt-snapshot-recorder",
           "sha": null,
-          "type": "doc",
+          "type": "url",
           "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/src/qt_snapshot_recorder/models.py"
         }
       ],

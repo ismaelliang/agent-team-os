@@ -24,6 +24,10 @@ from typing import Any, Iterable
 SCHEMA_VERSION = "view.v1"
 TITLE_MAX = 40
 
+
+class PlatformUnavailableError(RuntimeError):
+    """Raised when platform facts are missing/unusable (fail closed, PLAN §3.5/§6.4)."""
+
 NODE_KINDS = {
     "project",
     "goal",
@@ -293,6 +297,74 @@ def parse_verdict(text: str, allowed: tuple[str, ...]) -> str | None:
     return None
 
 
+def _parse_acceptance_result_token(cell: str) -> str | None:
+    s = clean_phrase(cell).strip("`* ")
+    m = re.match(r"^(?:✅|✔|✓)?\s*(pass|fail)(?![A-Za-z0-9-])", s, re.I)
+    if not m:
+        return None
+    return m.group(1).lower()
+
+
+def parse_gate_item_results(text: str) -> dict[int, str]:
+    """Parse explicit per-acceptance results from a GATE report (M2).
+
+    Only explicit results count:
+      - table rows whose first cell is exactly `A<n>` and a result cell is `pass`/`fail`;
+      - explicit lines like `通过 A1/A2/A3` / `未通过 A4` / `A4 失败`.
+    Mere mentions of `A<n>` in prose (e.g. limitation notes) are ignored.
+    """
+    results: dict[int, str] = {}
+
+    def ids_from(seq: str) -> list[int]:
+        return [int(x) for x in re.findall(r"(?<![A-Za-z0-9])A(\d+)(?![0-9])", seq)]
+
+    # 1) explicit result lines (summary prose / bullets); skip markdown table rows.
+    id_list = r"(A\d+(?:\s*[/、,，和及]\s*A\d+)*)"
+    for line in text.splitlines():
+        if line.strip().startswith("|"):
+            continue
+        for m in re.finditer(rf"(?:未通过|不通过|没有通过|无法通过)\s*[：:]?\s*{id_list}", line):
+            for num in ids_from(m.group(1)):
+                results[num] = "fail"
+        for m in re.finditer(rf"(?<!未)(?<!不)(?<!没有)(?<!无法)(?<!有)通过\s*[：:]?\s*{id_list}", line):
+            for num in ids_from(m.group(1)):
+                results.setdefault(num, "pass")
+        for m in re.finditer(rf"{id_list}\s*(?:未通过|不通过|失败|fail(?:ed)?)\b", line, re.I):
+            for num in ids_from(m.group(1)):
+                results[num] = "fail"
+
+    # 2) markdown tables are authoritative for per-item verdicts.
+    for table in parse_markdown_tables(text):
+        header = [clean_phrase(h).lower() for h in table["header"]]
+        result_idx = next(
+            (
+                i
+                for i, h in enumerate(header)
+                if any(k in h for k in ("结果", "result", "status", "verdict", "判定"))
+            ),
+            None,
+        )
+        for row in table["rows"]:
+            if not row:
+                continue
+            first = clean_phrase(row[0]).strip("`* ")
+            m = re.fullmatch(r"A(\d+)", first)
+            if not m:
+                continue
+            num = int(m.group(1))
+            status: str | None = None
+            if result_idx is not None and result_idx < len(row):
+                status = _parse_acceptance_result_token(row[result_idx])
+            if status is None:
+                for cell in row[1:]:
+                    status = _parse_acceptance_result_token(cell)
+                    if status:
+                        break
+            if status:
+                results[num] = status
+    return results
+
+
 def normalize_doc_status(raw: str | None) -> str | None:
     if not raw:
         return None
@@ -348,30 +420,89 @@ def parse_meta_status(raw: str | None) -> tuple[str, str]:
     return "unknown", s or "unknown"
 
 
+def slice_key_sort(key: str) -> tuple[int, str]:
+    """Sort slice keys like '1', '4a', '4b' (PLAN §3.3; suffix support per Q3)."""
+    m = re.match(r"^(\d+)([a-z]?)$", str(key))
+    if not m:
+        return (10**9, str(key))
+    return (int(m.group(1)), m.group(2))
+
+
+def _dep_text_is_no_dependency(text: str) -> bool:
+    """Return True for explicit no-slice-dependency text (PLAN §3.4)."""
+    s = text.strip()
+    if not s:
+        return True
+    if re.match(r"^(?:无|N/?A|none|-|—|–)(?:$|[\s（(])", s, re.I):
+        return True
+    if re.search(r"并行|本计划批准|无需|不依赖|无依赖", s):
+        return True
+    # Non-slice prerequisites such as "SPEC/ADR 批准；K-001/K-002" or "D1–D3 决定".
+    if not re.search(r"(?<![A-Za-z0-9])S\d", s) and re.search(r"SPEC|ADR-|\bK-\d+|批准|D\d+", s):
+        return True
+    return False
+
+
 def parse_slice_deps(raw: str | None, task_id: str) -> tuple[list[str], list[str]]:
+    """Parse PLAN dependency cell into slice IDs.
+
+    Returns (depends_on, missing). Unparseable non-empty cells are flagged with
+    missing=["depends_on"] instead of silently returning []; explicit no-dependency
+    wording ("无", "N/A", "-", "并行", "本计划批准", ...) is accepted without missing.
+    """
     if raw is None:
         return [], []
     text = clean_phrase(raw)
-    if not text or text.startswith("无") or text in {"-", "—", "N/A", "n/a"}:
+    if not text:
         return [], []
-    text2 = re.sub(r"PLAN-[A-Z]+-\d+\s*S\d+", " ", text, flags=re.I)
+    # Drop cross-plan references such as `PLAN-BRIDGE-001` S1+S2 (not this plan's slices).
+    text2 = re.sub(
+        r"\bPLAN-[A-Za-z]+-\d+\s*[/:]?\s*S\d+(?:\s*[+、,，]\s*S?\d+)*",
+        " ",
+        text,
+        flags=re.I,
+    )
     kept = []
     for part in re.split(r"[；;]", text2):
         if "并行" in part or part.strip().startswith("可与"):
             continue
         kept.append(part)
-    text2 = "；".join(kept)
-    deps: set[int] = set()
-    for m in re.finditer(r"S(\d+)\s*(?:[–—~]|至|到|-)\s*S?(\d+)", text2):
-        a, b = int(m.group(1)), int(m.group(2))
-        if a <= b and b - a <= 50:
-            deps.update(range(a, b + 1))
-    cleaned = re.sub(r"S\d+\s*(?:[–—~]|至|到|-)\s*S?\d+", " ", text2)
-    for m in re.finditer(r"S(\d+)", cleaned):
-        deps.add(int(m.group(1)))
-    if not deps and re.search(r"S\s*\d*\s*[?？]", text):
+    body = "；".join(kept)
+    deps: set[str] = set()
+
+    def take_range(m: re.Match[str]) -> str:
+        a, b = int(m.group(1)), int(m.group(3))
+        if not m.group(2) and not m.group(4) and a <= b and b - a <= 50:
+            for n in range(a, b + 1):
+                deps.add(str(n))
+            return " "
+        return m.group(0)
+
+    body = re.sub(
+        r"(?<![A-Za-z0-9])S(\d+)([a-z]?)\s*(?:[–—~]|至|到|-)\s*S?(\d+)([a-z]?)?",
+        take_range,
+        body,
+    )
+
+    def take_token(m: re.Match[str]) -> str:
+        deps.add(f"{m.group(1)}{m.group(2)}")
+        return " "
+
+    body = re.sub(r"(?<![A-Za-z0-9])S(\d+)([a-z]?)(?![A-Za-z0-9])", take_token, body)
+
+    # Uncertainty markers mean we must not guess a dependency edge.
+    if re.search(r"待定|视情况|待确认|未定|TBD|\?|？", text, re.I):
         return [], ["depends_on"]
-    return [f"{task_id}/S{n}" for n in sorted(deps)], []
+    if not deps:
+        if _dep_text_is_no_dependency(text):
+            return [], []
+        return [], ["depends_on"]
+    missing: list[str] = []
+    # Leftover slice-like tokens (typos/fullwidth forms) mean partial parse failure.
+    if re.search(r"[SsＳｓ]\s*[0-9０-９]", body):
+        missing.append("depends_on")
+    ordered = sorted(deps, key=slice_key_sort)
+    return [f"{task_id}/S{k}" for k in ordered], missing
 
 
 def parse_index(text: str) -> dict[str, Any]:
@@ -384,7 +515,6 @@ def parse_index(text: str) -> dict[str, Any]:
         "decisions": {},
         "risks": [],
         "knowledge": [],
-        "adrs": [],
     }
     # task headings like: <a id="t-001"></a> then ## T-001 ...
     pending_anchor = ""
@@ -407,18 +537,6 @@ def parse_index(text: str) -> dict[str, Any]:
                 descriptor = pm.group(1) if pm else desc
                 descriptor = re.split(r"[；;]", descriptor)[0].strip()
                 result["goal_bullets"][tid] = descriptor
-        elif "ADR" in title.upper():
-            pending = ""
-            for line in body.splitlines():
-                am = re.search(r"<a\s+id=[\"']([^\"']+)[\"']", line)
-                if am:
-                    pending = am.group(1)
-                m = re.match(r"^\s*[-*]\s*\*\*(ADR-[\w-]+)\s+([^*]*?)\*\*", line)
-                if m:
-                    result["adrs"].append(
-                        {"id": m.group(1), "title": clean_phrase(m.group(2)), "anchor": pending or m.group(1).lower()}
-                    )
-                    pending = ""
         elif "Risks" in title or "风险" in title:
             pending = ""
             for line in body.splitlines():
@@ -462,18 +580,22 @@ def parse_index(text: str) -> dict[str, Any]:
                 if am:
                     pending = am.group(1)
                 bm = re.match(
-                    r"^\s*[-*]\s*\*\*(T-\d+)/(S(\d+))(?:\s+([^*]*?))?\*\*\s*(?:[—–-]\s*(.*))?$",
+                    r"^\s*[-*]\s*\*\*(T-\d+)/(S(\d+)([a-z]?))(?:\s+([^*]*?))?\*\*\s*(?:[—–-]\s*(.*))?$",
                     line,
                 )
                 if bm:
+                    key = f"{bm.group(3)}{bm.group(4)}"
                     num = int(bm.group(3))
-                    title_part = clean_phrase(bm.group(4) or bm.group(5) or f"S{num}")
+                    title_part = clean_phrase(bm.group(5) or bm.group(6) or f"S{key}")
                     items.append(
                         {
                             "task_id": tid,
+                            "key": key,
                             "num": num,
+                            "suffix": bm.group(4),
+                            "id": f"{tid}/S{key}",
                             "title": title_part,
-                            "anchor": pending or f"{tid.lower()}-s{num}",
+                            "anchor": pending or f"{tid.lower()}-s{key}",
                         }
                     )
                     pending = ""
@@ -559,13 +681,17 @@ def parse_plan_acceptance_tables(text: str) -> list[dict[str, Any]]:
 
 
 def parse_plan_slices(text: str, task_id: str) -> list[dict[str, Any]]:
-    slices: dict[int, dict[str, Any]] = {}
+    """Parse slice rows like S1..S4a/S4b (stable ID `<task>/S<n>[a-z]?`, Q3)."""
+    slices: dict[str, dict[str, Any]] = {}
     for table in parse_markdown_tables(text):
         header = [clean_phrase(h) for h in table["header"]]
         joined = " ".join(header).lower()
         if not any(k in joined for k in ("slice", "依赖", "owner", "reviewer", "gate", "内容", "主要文件")):
             continue
-        if not any(re.match(r"^\*{0,2}S\d+\b", (row[0] if row else "").strip()) for row in table["rows"]):
+        if not any(
+            re.match(r"^\*{0,2}S\d+[a-z]?(?![A-Za-z0-9])", (row[0] if row else "").strip())
+            for row in table["rows"]
+        ):
             continue
         dep_idx = None
         for idx, h in enumerate(header):
@@ -576,25 +702,29 @@ def parse_plan_slices(text: str, task_id: str) -> list[dict[str, Any]]:
             if not row:
                 continue
             raw = row[0].strip().strip("*").strip()
-            m = re.match(r"^S(\d+)\b[\s:：\-—]*(.*)$", raw)
+            m = re.match(r"^S(\d+)([a-z]?)(?![A-Za-z0-9])[\s:：\-—]*(.*)$", raw)
             if not m:
                 continue
-            num = int(m.group(1))
-            if num in slices:
+            key = f"{m.group(1)}{m.group(2)}"
+            if key in slices:
                 continue
-            title = clean_phrase(m.group(2))
+            num = int(m.group(1))
+            title = clean_phrase(m.group(3))
             if not title and len(row) > 1:
                 title = clean_phrase(row[1])
             dep_raw = row[dep_idx] if dep_idx is not None and dep_idx < len(row) else None
             deps, dep_missing = parse_slice_deps(dep_raw, task_id)
-            slices[num] = {
+            slices[key] = {
+                "key": key,
                 "num": num,
-                "title": truncate_title(title or f"S{num}"),
+                "suffix": m.group(2),
+                "slice_id": f"S{key}",
+                "title": truncate_title(title or f"S{key}"),
                 "depends_on": deps,
                 "depends_missing": dep_missing,
                 "dep_raw": dep_raw,
             }
-    return [slices[n] for n in sorted(slices)]
+    return [slices[k] for k in sorted(slices, key=slice_key_sort)]
 
 
 def normalize_decision_id(raw_id: str, prefix: str) -> str:
@@ -721,12 +851,13 @@ def parse_task_card(text: str, rel_path: str) -> dict[str, Any]:
     links: list[str] = []
     for h, body in find_sections(text, 2):
         if re.search(r"links|链接|参考", h, re.I):
+            # Preserve trailing "/" so directory links can use GitHub /tree/ URLs (S3).
             for p in re.findall(r"`((?:docs|src|tests)/[A-Za-z0-9_./-]+)`", body):
-                p = p.strip().rstrip("/")
+                p = p.strip()
                 if p and p not in links:
                     links.append(p)
             for p in re.findall(r"\]\(((?:docs|src|tests)/[^)]+)\)", body):
-                p = p.strip().rstrip("/")
+                p = p.strip()
                 if p and p not in links:
                     links.append(p)
             break
@@ -795,11 +926,17 @@ def parse_adr_doc(text: str, rel_path: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def github_blob_url(repo: str, branch: str, rel: str, anchor: str = "") -> str:
-    url = f"https://github.com/{repo}/blob/{branch}/{rel.lstrip('/')}"
+def github_source_url(repo: str, branch: str, rel: str, anchor: str = "", *, is_dir: bool = False) -> str:
+    """GitHub URL: /blob/ for files, /tree/ for directories (S3/A7)."""
+    kind = "tree" if is_dir else "blob"
+    url = f"https://github.com/{repo}/{kind}/{branch}/{rel.lstrip('/')}"
     if anchor:
         url += f"#{anchor}"
     return url
+
+
+def github_blob_url(repo: str, branch: str, rel: str, anchor: str = "") -> str:
+    return github_source_url(repo, branch, rel, anchor, is_dir=False)
 
 
 def github_commit_url(repo: str, sha: str) -> str:
@@ -854,8 +991,13 @@ class LinkChecker:
         label: str = "",
         anchor: str = "",
         source_type: str = "doc",
+        is_dir: bool | None = None,
     ) -> tuple[dict[str, Any], list[str]]:
-        rel = str(rel).lstrip("/")
+        raw_rel = str(rel).lstrip("/")
+        hint = is_dir
+        if hint is None and raw_rel.endswith("/"):
+            hint = True
+        norm_rel = raw_rel.rstrip("/") or raw_rel
         if host == "team":
             root = self.team_root or self.project_root
             repo = self.team_repo or self.repo
@@ -864,28 +1006,42 @@ class LinkChecker:
             root = self.project_root
             repo = self.repo
             branch = self.default_branch
-        url = github_blob_url(repo, branch, rel, anchor)
+        full = root / norm_rel if root is not None else None
+        local_is_dir: bool | None = None
+        if full is not None and full.exists():
+            local_is_dir = full.is_dir()
+        if hint is None and local_is_dir is not None:
+            hint = local_is_dir
+        dir_kind = bool(hint)
+        url = github_source_url(repo, branch, norm_rel, anchor, is_dir=dir_kind)
         problems: list[str] = []
         if self.check_links:
-            full = root / rel if root is not None else None
             if full is None or not full.exists():
                 exists: bool | None = False
-                self._add_issue(rel, anchor, repo, url, "missing_path")
-                problems.append(f"link:{rel}")
+                self._add_issue(norm_rel, anchor, repo, url, "missing_path")
+                problems.append(f"link:{norm_rel}")
+            elif dir_kind and not full.is_dir():
+                exists = False
+                self._add_issue(norm_rel, anchor, repo, url, "missing_path")
+                problems.append(f"link:{norm_rel}")
+            elif not dir_kind and not full.is_file():
+                exists = False
+                self._add_issue(norm_rel, anchor, repo, url, "missing_path")
+                problems.append(f"link:{norm_rel}")
             else:
                 exists = True
                 if anchor:
                     text = read_text(full) if full.is_file() else None
                     if text is None or not anchor_exists(text, anchor):
                         exists = False
-                        self._add_issue(rel, anchor, repo, url, "missing_anchor")
+                        self._add_issue(norm_rel, anchor, repo, url, "missing_anchor")
                         problems.append("anchor")
         else:
             exists = None
         source = {
             "type": source_type,
-            "label": label or Path(rel).name,
-            "path": rel,
+            "label": label or Path(norm_rel).name,
+            "path": norm_rel,
             "anchor": anchor,
             "url": url,
             "exists": exists,
@@ -991,6 +1147,12 @@ def glob_paths(root: Path, patterns: Iterable[str]) -> list[Path]:
     return out
 
 
+def is_summary_plan(path: Path | str) -> bool:
+    """Summary/derivative plan docs (e.g. PLAN-001-summary.md) are never main plans (M1)."""
+    stem = Path(path).stem
+    return bool(re.search(r"-(?:summary|摘要)$", stem, re.I))
+
+
 # ---------------------------------------------------------------------------
 # view builder
 # ---------------------------------------------------------------------------
@@ -1007,6 +1169,7 @@ class ViewBuilder:
         check_links: bool = True,
         facts_path: str | None = None,
         facts_replay: bool = False,
+        generated_at: str | None = None,
     ) -> None:
         if not isinstance(project, dict) or not isinstance(facts, dict):
             raise ValueError("project config and facts must be dicts")
@@ -1046,13 +1209,25 @@ class ViewBuilder:
         if not isinstance(as_of, str) or not as_of:
             raise ValueError("facts missing generated_at (as_of)")
         self.as_of = as_of
+        if generated_at is not None:
+            if not isinstance(generated_at, str) or not generated_at.strip():
+                raise ValueError("generated_at must be a non-empty ISO8601 string")
+            self.generated_at = generated_at.strip()
+        else:
+            # S1 has no wall clock access; replay/deterministic mode fixes generated_at to as_of.
+            self.generated_at = as_of
         git = facts.get("local_git") if isinstance(facts.get("local_git"), dict) else {}
         branch = git.get("branch") or self.default_branch
         sha = git.get("head") or ""
         self.head = f"{branch}@{short_sha(sha)}" if branch and sha else (short_sha(sha) or f"{branch}@unknown")
-        self.team_head = facts.get("team_head") or (self.head if self.repo == self.team_repo else None)
-        if not isinstance(self.team_head, str):
-            self.team_head = None
+        raw_team_head = facts.get("team_head")
+        self.team_head: str | None = None
+        if isinstance(raw_team_head, str) and raw_team_head.strip():
+            self.team_head = raw_team_head.strip()
+        elif self.repo == self.team_repo:
+            # Meta project: local repo is the team repo, so self.head is the team head.
+            self.team_head = self.head
+        self.meta_missing: list[str] = [] if self.team_head else ["team_head"]
         self.facts_path = facts_path if facts_path is not None else facts.get("facts_path")
         self.facts_replay = bool(facts_replay)
 
@@ -1062,11 +1237,16 @@ class ViewBuilder:
             self.view_conf.update(raw_view)
 
         github = facts.get("github")
-        self.github = github if isinstance(github, dict) else None
-        self.platform_status = "ok" if self.github is not None else "unavailable"
-        self.merged_prs: list[dict[str, Any]] = list(self.github.get("merged_prs") or []) if self.github else []
-        self.open_prs: list[dict[str, Any]] = list(self.github.get("open_prs") or []) if self.github else []
-        self.releases_raw: list[dict[str, Any]] = list(self.github.get("releases") or []) if self.github else []
+        if not isinstance(github, dict):
+            # PLAN §3.5/§6.4: platform unavailable -> fail closed, never build a doc-only facade.
+            raise PlatformUnavailableError(
+                f"platform facts unavailable for {self.name}: facts.github missing or invalid"
+            )
+        self.github = github
+        self.platform_status = "ok"
+        self.merged_prs: list[dict[str, Any]] = list(self.github.get("merged_prs") or [])
+        self.open_prs: list[dict[str, Any]] = list(self.github.get("open_prs") or [])
+        self.releases_raw: list[dict[str, Any]] = list(self.github.get("releases") or [])
 
         self.checker = LinkChecker(
             check_links=check_links,
@@ -1094,7 +1274,7 @@ class ViewBuilder:
         self.goal_problems: list[str] = []
         self.knowledge_entries: list[dict[str, Any]] = []
         self.risk_entries: list[dict[str, Any]] = []
-        self.pending_summary: list[dict[str, Any]] = []
+        self.commit_canonical_owner: dict[str, str] = {}
 
     # -- small node helpers -------------------------------------------------
 
@@ -1164,9 +1344,15 @@ class ViewBuilder:
         label: str = "",
         anchor: str = "",
         source_type: str = "doc",
+        is_dir: bool | None = None,
     ) -> None:
         source, problems = self.checker.doc(
-            rel, host=host, label=label, anchor=anchor, source_type=source_type
+            rel,
+            host=host,
+            label=label,
+            anchor=anchor,
+            source_type=source_type,
+            is_dir=is_dir,
         )
         self._attach_source(node, source, problems)
 
@@ -1179,11 +1365,6 @@ class ViewBuilder:
             node["sources"].append(source)
         for token in problems or []:
             if token not in node["missing"]:
-                node["missing"].append(token)
-
-    def _add_missing(self, node: dict[str, Any], *tokens: str) -> None:
-        for token in tokens:
-            if token and token not in node["missing"]:
                 node["missing"].append(token)
 
     # -- phase 1: parse docs + facts ----------------------------------------
@@ -1272,47 +1453,55 @@ class ViewBuilder:
             self.tasks[tid] = card
         self.task_order = sorted(self.tasks, key=self._task_sort_key)
 
-        # Product plans (map to tasks)
+        # Product plans (map to tasks). Summary files (PLAN-001-summary.md) are excluded;
+        # main plans are ranked (Task: header > PLAN-<n> stem > header mention) so a summary
+        # can never take over the main PLAN binding (M1).
         plan_paths = [
             p
             for p in glob_paths(self.project_root, self.view_conf.get("plan_globs") or [])
-            if p.is_file()
+            if p.is_file() and not is_summary_plan(p)
         ]
-        plan_texts: list[tuple[Path, str, str]] = []
+        plan_candidates: list[tuple[Path, str, str, dict[str, str]]] = []
         for p in plan_paths:
             rel = p.relative_to(self.project_root).as_posix()
             text = read_text(p)
             if text is None:
                 continue
-            plan_texts.append((p, rel, text))
-            fields = parse_header_fields(text)
-            task_path = clean_phrase(fields.get("task", ""))
-            task_id = None
-            if task_path:
-                for tid, card in self.tasks.items():
-                    if card["rel"] == task_path:
-                        task_id = tid
-                        break
-            if task_id is None:
-                m = re.search(r"PLAN-(\d+)", p.stem)
-                if m and f"T-{m.group(1)}" in self.tasks:
-                    task_id = f"T-{m.group(1)}"
-            if task_id is None:
-                # try task ID mentioned in heading/header
-                for tid in self.tasks:
-                    if id_in_text(tid, text.split("\n##", 1)[0]):
-                        task_id = tid
-                        break
-            if task_id is None:
+            plan_candidates.append((p, rel, text, parse_header_fields(text)))
+        plan_texts: list[tuple[Path, str, str]] = [
+            (p, rel, text) for p, rel, text, _ in plan_candidates
+        ]
+        for tid in self.task_order:
+            card = self.tasks[tid]
+            best: tuple[int, str, Path, str, dict[str, str]] | None = None
+            for p, rel, text, fields in plan_candidates:
+                score = 0
+                task_path = clean_phrase(fields.get("task", ""))
+                if task_path and task_path == card["rel"]:
+                    score = max(score, 100)
+                m = re.fullmatch(r"PLAN-(\d+)", p.stem)
+                if m and f"T-{m.group(1)}" == tid:
+                    score = max(score, 60)
+                if id_in_text(tid, text.split("\n##", 1)[0]):
+                    score = max(score, 30)
+                if score <= 0:
+                    continue
+                if parse_plan_slices(text, tid):
+                    score += 5
+                if fields.get("task"):
+                    score += 2
+                cand = (score, rel, p, text, fields)
+                if best is None or cand[0] > best[0] or (cand[0] == best[0] and cand[1] < best[1]):
+                    best = cand
+            if best is None:
                 continue
-            task = self.tasks[task_id]
-            if task["plan_rel"] is None:
-                task["plan_rel"] = rel
-                task["plan_text"] = text
-                task["plan_slices"] = {s["num"]: s for s in parse_plan_slices(text, task_id)}
-                task["plan_decisions"] = parse_plan_decisions(text, task_id, task_id)
-                task["plan_milestones"] = parse_milestones(text, task_id)
-                task["plan_fields"] = fields
+            _, rel, _p, text, fields = best
+            card["plan_rel"] = rel
+            card["plan_text"] = text
+            card["plan_slices"] = {s["key"]: s for s in parse_plan_slices(text, tid)}
+            card["plan_decisions"] = parse_plan_decisions(text, tid, tid)
+            card["plan_milestones"] = parse_milestones(text, tid)
+            card["plan_fields"] = fields
         # Goal extraction: prefer first plan with a 目标 section, then INDEX/SPEC
         self.goal_title = self._product_goal_title(plan_texts)
         self.goal_sources = []
@@ -1332,21 +1521,25 @@ class ViewBuilder:
         for tid in self.task_order:
             task = self.tasks[tid]
             # slices from INDEX merged with PLAN
-            idx_slices = {s["num"]: s for s in (self.index_data.get("slices", {}).get(tid) or [])}
-            merged_slices: dict[int, dict[str, Any]] = {}
-            for num in sorted(set(idx_slices) | set(task["plan_slices"])):
-                idx_s = idx_slices.get(num, {})
-                plan_s = task["plan_slices"].get(num, {})
-                title = idx_s.get("title") or plan_s.get("title") or f"S{num}"
+            idx_slices = {s["key"]: s for s in (self.index_data.get("slices", {}).get(tid) or [])}
+            merged_slices: dict[str, dict[str, Any]] = {}
+            for key in sorted(set(idx_slices) | set(task["plan_slices"]), key=slice_key_sort):
+                idx_s = idx_slices.get(key, {})
+                plan_s = task["plan_slices"].get(key, {})
+                title = idx_s.get("title") or plan_s.get("title") or f"S{key}"
+                num = plan_s.get("num", idx_s.get("num", int(re.match(r"\d+", key).group(0))))
                 entry = {
+                    "key": key,
                     "num": num,
-                    "id": f"{tid}/S{num}",
+                    "suffix": plan_s.get("suffix", idx_s.get("suffix", "")),
+                    "id": f"{tid}/S{key}",
                     "title": truncate_title(title),
                     "anchor": idx_s.get("anchor", ""),
-                    "in_index": num in idx_slices,
-                    "in_plan": num in task["plan_slices"],
+                    "in_index": key in idx_slices,
+                    "in_plan": key in task["plan_slices"],
                     "depends_on": list(plan_s.get("depends_on") or []),
                     "depends_missing": list(plan_s.get("depends_missing") or []),
+                    "dep_raw": plan_s.get("dep_raw"),
                     "lifecycle": "unknown",
                     "status": "pending",
                     "provenance": "doc",
@@ -1354,7 +1547,7 @@ class ViewBuilder:
                     "missing": list(plan_s.get("depends_missing") or []),
                     "milestone_id": None,
                 }
-                merged_slices[num] = entry
+                merged_slices[key] = entry
             task["slices"] = merged_slices
             # decisions from INDEX + PLAN merge
             decisions: dict[str, dict[str, Any]] = {}
@@ -1388,11 +1581,11 @@ class ViewBuilder:
             # slice -> milestone mapping
             for ms in sorted(task["milestones"], key=lambda x: x["num"]):
                 for ref in ms.get("slice_refs") or []:
-                    m = re.match(r"^(.+)/S(\d+)$", ref)
+                    m = re.match(r"^(.+)/S(\d+[a-z]?)$", ref)
                     if m and m.group(1) == tid:
-                        num = int(m.group(2))
-                        if num in task["slices"] and not task["slices"][num].get("milestone_id"):
-                            task["slices"][num]["milestone_id"] = ms["id"]
+                        key = m.group(2)
+                        if key in task["slices"] and not task["slices"][key].get("milestone_id"):
+                            task["slices"][key]["milestone_id"] = ms["id"]
 
         # Product ADR ids for documentation PR mapping (optional)
         self._discover_reviews_gates_evidence("product")
@@ -1449,9 +1642,11 @@ class ViewBuilder:
                 continue
             self.adrs.append(parse_adr_doc(text, rel))
 
-        # Plans -> work items
+        # Plans -> work items (summary docs are not work items)
         plan_paths = [
-            p for p in glob_paths(self.project_root, self.view_conf.get("plan_globs") or []) if p.is_file()
+            p
+            for p in glob_paths(self.project_root, self.view_conf.get("plan_globs") or [])
+            if p.is_file() and not is_summary_plan(p)
         ]
         for p in plan_paths:
             rel = p.relative_to(self.project_root).as_posix()
@@ -1476,15 +1671,18 @@ class ViewBuilder:
                 ),
                 "doc_status_raw": plan["fields"].get("status"),
                 "slices_map": {
-                    s["num"]: {
+                    s["key"]: {
+                        "key": s["key"],
                         "num": s["num"],
-                        "id": f"{tid}/S{s['num']}",
+                        "suffix": s["suffix"],
+                        "id": f"{tid}/S{s['key']}",
                         "title": s["title"],
                         "anchor": "",
                         "in_index": False,
                         "in_plan": True,
                         "depends_on": s["depends_on"],
                         "depends_missing": s["depends_missing"],
+                        "dep_raw": s.get("dep_raw"),
                         "lifecycle": "unknown",
                         "status": "pending",
                         "provenance": "doc",
@@ -1531,11 +1729,11 @@ class ViewBuilder:
                 self.milestones_all.append({**ms, "task_id": tid})
             for ms in sorted(task["milestones"], key=lambda x: x["num"]):
                 for ref in ms.get("slice_refs") or []:
-                    m = re.match(r"^(.+)/S(\d+)$", ref)
+                    m = re.match(r"^(.+)/S(\d+[a-z]?)$", ref)
                     if m and m.group(1) == tid:
-                        num = int(m.group(2))
-                        if num in task["slices"] and not task["slices"][num].get("milestone_id"):
-                            task["slices"][num]["milestone_id"] = ms["id"]
+                        key = m.group(2)
+                        if key in task["slices"] and not task["slices"][key].get("milestone_id"):
+                            task["slices"][key]["milestone_id"] = ms["id"]
 
         # Goal from README / CHARTER / INDEX
         self.goal_title = self._meta_goal_title()
@@ -1680,11 +1878,12 @@ class ViewBuilder:
                 risk_rows.append({**row, "rel": rel})
         index_risks = {r["id"]: r for r in self.index_data.get("risks") or []}
         seen: set[str] = set()
-        for row in risk_rows:
+        for order_idx, row in enumerate(risk_rows):
             idx = index_risks.get(row["id"])
             entry = {
                 "id": row["id"],
                 "num": int(row["id"].split("-")[1]),
+                "order": order_idx,
                 "title": truncate_title(row["title"] or row["id"]),
                 "rel": row["rel"],
                 "anchor": idx["anchor"] if idx else "",
@@ -1694,12 +1893,13 @@ class ViewBuilder:
             }
             self.risk_entries.append(entry)
             seen.add(row["id"])
-        for rid, idx in index_risks.items():
+        for order_idx, (rid, idx) in enumerate(index_risks.items(), start=len(risk_rows)):
             if rid in seen:
                 continue
             entry = {
                 "id": rid,
                 "num": int(rid.split("-")[1]),
+                "order": order_idx,
                 "title": truncate_title(idx["title"] or rid),
                 "rel": self.index_rel or "docs/INDEX.md",
                 "anchor": idx["anchor"],
@@ -1708,7 +1908,7 @@ class ViewBuilder:
                 "provenance": "doc",
             }
             self.risk_entries.append(entry)
-        self.risk_entries.sort(key=lambda x: (x["num"], x["id"]))
+        # Preserve RISKS.md table order (PLAN §3.6) rather than re-sorting by number.
 
         knowledge_files = list(self.view_conf.get("knowledge_files") or [])
         k_file_rel = knowledge_files[0] if knowledge_files else None
@@ -1730,11 +1930,12 @@ class ViewBuilder:
                 continue
             rel = p.relative_to(self.project_root).as_posix()
             text = read_text(p) or ""
-            for row in parse_risks_table(text):
+            for order_idx, row in enumerate(parse_risks_table(text)):
                 self.risk_entries.append(
                     {
                         "id": row["id"],
                         "num": int(row["id"].split("-")[1]),
+                        "order": order_idx,
                         "title": truncate_title(row["title"] or row["id"]),
                         "rel": rel,
                         "anchor": "",
@@ -1743,7 +1944,6 @@ class ViewBuilder:
                         "provenance": "doc",
                     }
                 )
-        self.risk_entries.sort(key=lambda x: (x["num"], x["id"]))
 
     def _parse_prs_releases(self) -> None:
         for raw in self.merged_prs + self.open_prs:
@@ -1787,6 +1987,7 @@ class ViewBuilder:
                     "id": f"PR:{self.repo}#{number}",
                     "matched_tasks": [],
                     "approval_tasks": [],
+                    "ambiguous_tasks": [],
                     "slice_refs": [],
                 }
             )
@@ -1810,17 +2011,43 @@ class ViewBuilder:
                 "repo": self.repo,
                 "id": f"REL:{self.repo}@{tag}",
                 "matched_tasks": [],
+                "ambiguous_tasks": [],
             }
             if rel["commit_sha"]:
                 rel["commit_id"] = f"COMMIT:{self.repo}@{short_sha(rel['commit_sha'])}"
             self.releases.append(rel)
         self.releases.sort(key=lambda x: (str(x.get("published_at") or x.get("created_at") or ""), x["tag"]))
+        # Multiple releases may point at the same commit; create COMMIT:<repo>@<sha7>
+        # exactly once under its canonical (first in deterministic release order) release.
+        for rel in self.releases:
+            cid = rel.get("commit_id")
+            if cid and cid not in self.commit_canonical_owner:
+                self.commit_canonical_owner[cid] = rel["id"]
 
     def _task_aliases(self, task: dict[str, Any]) -> list[str]:
         out = [task["id"]]
         if self.kind == "meta" and task.get("short"):
             out.append(task["short"])
         return out
+
+    def _update_slice_states(self, task: dict[str, Any]) -> None:
+        for sl in task["slices"].values():
+            code_prs = [p for p in sl["prs"] if p["classification"] == "code"]
+            merged = [p for p in code_prs if p["merged"]]
+            openp = [p for p in code_prs if not p["merged"] and p["state_label"] == "open"]
+            if merged:
+                sl["lifecycle"] = "done"
+                sl["status"] = "merged"
+                sl["provenance"] = "fact"
+            elif openp:
+                # Align slice open-PR state with task rule 3b (checks failing -> doing).
+                if any(check_failed(p["checks"]) for p in openp):
+                    sl["lifecycle"] = "doing"
+                    sl["status"] = "fixing_must_fix"
+                else:
+                    sl["lifecycle"] = "review"
+                    sl["status"] = "pr_open"
+                sl["provenance"] = "fact"
 
     def _map_product_platform(self) -> None:
         for pr in self.prs:
@@ -1835,15 +2062,20 @@ class ViewBuilder:
                     hit = True
                 if hit:
                     matched.append(tid)
+            if len(matched) > 1:
+                # Ambiguous multi-task ownership: never guess; keep unmapped with marker (M3/Q2).
+                pr["ambiguous_tasks"] = matched
+                pr["matched_tasks"] = []
+                continue
             pr["matched_tasks"] = matched
             for tid in matched:
                 self.tasks[tid]["prs"].append(pr)
-            # slice references (explicit <task>/S<n> or short)
+            # slice references (explicit <task>/S<n>[a-z]? or short)
             for tid in self.task_order:
                 task = self.tasks[tid]
-                for num, sl in task["slices"].items():
+                for key, sl in task["slices"].items():
                     if id_in_text(sl["id"], pr["ref_text"]) or (
-                        self.kind == "meta" and id_in_text(f"{task.get('short')}/S{num}", pr["ref_text"])
+                        self.kind == "meta" and id_in_text(f"{task.get('short')}/S{key}", pr["ref_text"])
                     ):
                         pr["slice_refs"].append(sl["id"])
                         if pr not in sl["prs"]:
@@ -1859,25 +2091,17 @@ class ViewBuilder:
                 for tid in self.task_order:
                     if any(id_in_text(a, ref_text) for a in self._task_aliases(self.tasks[tid])):
                         matched.add(tid)
+            if len(matched) > 1:
+                rel["ambiguous_tasks"] = sorted(matched, key=self._task_sort_key)
+                rel["matched_tasks"] = []
+                continue
             rel["matched_tasks"] = sorted(matched, key=self._task_sort_key)
             for tid in rel["matched_tasks"]:
                 self.tasks[tid]["releases"].append(rel)
 
         for tid in self.task_order:
             task = self.tasks[tid]
-            # slice status from code PRs referencing slice
-            for sl in task["slices"].values():
-                code_prs = [p for p in sl["prs"] if p["classification"] == "code"]
-                merged = [p for p in code_prs if p["merged"]]
-                openp = [p for p in code_prs if not p["merged"] and p["state_label"] == "open"]
-                if merged:
-                    sl["lifecycle"] = "done"
-                    sl["status"] = "merged"
-                    sl["provenance"] = "fact"
-                elif openp:
-                    sl["lifecycle"] = "review"
-                    sl["status"] = "pr_open"
-                    sl["provenance"] = "fact"
+            self._update_slice_states(task)
             # lifecycle + conflict
             self._compute_product_task_state(task)
 
@@ -1895,10 +2119,14 @@ class ViewBuilder:
         merged_code = [p for p in prs if p["merged"] and p["classification"] == "code"]
         open_code = [p for p in prs if not p["merged"] and p["state_label"] == "open" and p["classification"] == "code"]
         merged_all = [p for p in prs if p["merged"]]
+        merged_unknown = [p for p in prs if p["merged"] and p["classification"] == "unknown"]
         releases = task["releases"]
         doc_status = task.get("doc_status")
         conflicts: list[dict[str, Any]] = []
         missing: list[str] = []
+        if any(p["classification"] == "unknown" for p in prs):
+            # Mapped PR with missing/unknown files cannot be classified: flag, never pretend "none".
+            missing.append("pr_files")
         evidence: list[str] = []
         latest_gate = task["gates"][-1] if task["gates"] else None
         gate_verdict = latest_gate["verdict"] if latest_gate else None
@@ -1952,15 +2180,30 @@ class ViewBuilder:
                     node_status = "unknown"
                     provenance = "derived"
                     missing.append("platform_evidence")
-                    conflicts.append(
-                        {
-                            "field": "lifecycle",
-                            "doc_value": "done",
-                            "platform_value": "none",
-                            "resolution": "platform",
-                            "evidence": [],
-                        }
-                    )
+                    if merged_unknown:
+                        # Platform has merged PR(s) but files/classification unknown;
+                        # do not emit a misleading platform_value "none" conflict (S4).
+                        conflicts.append(
+                            {
+                                "field": "lifecycle",
+                                "doc_value": "done",
+                                "platform_value": "merged:files_unknown",
+                                "resolution": "platform",
+                                "evidence": sorted(
+                                    (p["id"] for p in merged_unknown), key=self._pr_id_key
+                                ),
+                            }
+                        )
+                    else:
+                        conflicts.append(
+                            {
+                                "field": "lifecycle",
+                                "doc_value": "done",
+                                "platform_value": "none",
+                                "resolution": "platform",
+                                "evidence": [],
+                            }
+                        )
                 else:
                     lifecycle = doc_status
                     node_status = f"doc:{doc_status}"
@@ -2035,12 +2278,31 @@ class ViewBuilder:
     def _map_meta_platform(self) -> None:
         for pr in self.prs:
             pr["approval_tasks"] = []
+            file_tasks: list[str] = []
+            ref_tasks: list[str] = []
             for tid in self.task_order:
                 task = self.tasks[tid]
                 plan_rel = task["plan_rel"]
                 doc_files = [plan_rel] + list(task.get("adr_rels") or [])
-                # file-match approval/design PR
+                # file-match approval/design PR (same plan's PLAN + ADR files stay one plan)
                 if any(f in pr["files"] for f in doc_files):
+                    file_tasks.append(tid)
+                # code implementation PR by reference
+                if pr["classification"] == "code" and any(
+                    id_in_text(a, pr["ref_text"]) for a in self._task_aliases(task)
+                ):
+                    ref_tasks.append(tid)
+            matched_any = sorted(set(file_tasks) | set(ref_tasks))
+            if len(matched_any) > 1:
+                # Multi-task / multi-plan ambiguity: do not attach to any task (M3/Q2).
+                pr["ambiguous_tasks"] = matched_any
+                pr["matched_tasks"] = []
+                pr["approval_tasks"] = []
+                continue
+            if matched_any:
+                tid = matched_any[0]
+                task = self.tasks[tid]
+                if tid in file_tasks:
                     if pr["merged"]:
                         pr["approval_tasks"].append(tid)
                         task["approval_prs"].append(pr)
@@ -2048,17 +2310,16 @@ class ViewBuilder:
                         task["open_design_prs"].append(pr)
                     if pr not in task["prs"]:
                         task["prs"].append(pr)
-                # code implementation PR by reference
-                if pr["classification"] == "code":
-                    if any(id_in_text(a, pr["ref_text"]) for a in self._task_aliases(task)):
-                        if tid not in pr["matched_tasks"]:
-                            pr["matched_tasks"].append(tid)
-                        if pr not in task["prs"]:
-                            task["prs"].append(pr)
-                # slice refs
-                for num, sl in task["slices"].items():
+                if tid in ref_tasks:
+                    pr["matched_tasks"].append(tid)
+                    if pr not in task["prs"]:
+                        task["prs"].append(pr)
+            # slice refs (only for unambiguously mapped PRs)
+            for tid in matched_any:
+                task = self.tasks[tid]
+                for key, sl in task["slices"].items():
                     if id_in_text(sl["id"], pr["ref_text"]) or id_in_text(
-                        f"{task.get('short')}/S{num}", pr["ref_text"]
+                        f"{task.get('short')}/S{key}", pr["ref_text"]
                     ):
                         pr["slice_refs"].append(sl["id"])
                         if pr not in sl["prs"]:
@@ -2075,24 +2336,17 @@ class ViewBuilder:
                 for tid in self.task_order:
                     if any(id_in_text(a, ref_text) for a in self._task_aliases(self.tasks[tid])):
                         matched.add(tid)
+            if len(matched) > 1:
+                rel["ambiguous_tasks"] = sorted(matched)
+                rel["matched_tasks"] = []
+                continue
             rel["matched_tasks"] = sorted(matched)
             for tid in rel["matched_tasks"]:
                 self.tasks[tid]["releases"].append(rel)
 
         for tid in self.task_order:
             task = self.tasks[tid]
-            for sl in task["slices"].values():
-                code_prs = [p for p in sl["prs"] if p["classification"] == "code"]
-                merged = [p for p in code_prs if p["merged"]]
-                openp = [p for p in code_prs if not p["merged"] and p["state_label"] == "open"]
-                if merged:
-                    sl["lifecycle"] = "done"
-                    sl["status"] = "merged"
-                    sl["provenance"] = "fact"
-                elif openp:
-                    sl["lifecycle"] = "review"
-                    sl["status"] = "pr_open"
-                    sl["provenance"] = "fact"
+            self._update_slice_states(task)
             task["approval_prs"] = sorted(task["approval_prs"], key=lambda x: x["number"])
             task["open_design_prs"] = sorted(task["open_design_prs"], key=lambda x: x["number"])
             task["platform_approved"] = bool(task["approval_prs"])
@@ -2116,6 +2370,8 @@ class ViewBuilder:
         review_verdict = latest_review["verdict"] if latest_review else None
         conflicts: list[dict[str, Any]] = []
         missing: list[str] = []
+        if any(p["classification"] == "unknown" for p in prs):
+            missing.append("pr_files")
         stage: str | None = None
         status: str
         provenance: str
@@ -2377,7 +2633,7 @@ class ViewBuilder:
                     r["title"],
                     status=r["status"],
                     parent_id=rb["id"],
-                    sort_key=(r["num"], r["id"]),
+                    sort_key=(r.get("order", r["num"]), r["id"]),
                     bucket="risks",
                     label="项目风险",
                     provenance=r["provenance"],
@@ -2423,7 +2679,7 @@ class ViewBuilder:
             self._attach_doc(tn, adr_rel, host=host, label="ADR")
         for link_rel in task.get("links") or []:
             if self.kind == "product":
-                self._attach_doc(tn, link_rel, host="project", label=link_rel)
+                self._attach_doc(tn, link_rel, host="project", label=link_rel.rstrip("/"))
 
     def _ensure_task_bucket(
         self, task_node: dict[str, Any], task_id: str, name: str, order: int, title: str, status: str
@@ -2465,8 +2721,8 @@ class ViewBuilder:
             sb = self._ensure_task_bucket(
                 tn, tid, "slices", 1, "切片", f"{len(task['slices'])} slices"
             )
-            for num in sorted(task["slices"]):
-                sl = task["slices"][num]
+            for key in sorted(task["slices"], key=slice_key_sort):
+                sl = task["slices"][key]
                 sn = self._add_node(
                     sl["id"],
                     "slice",
@@ -2474,7 +2730,7 @@ class ViewBuilder:
                     status=sl["status"],
                     lifecycle=sl["lifecycle"],
                     parent_id=sb["id"],
-                    sort_key=(num, sl["id"]),
+                    sort_key=(slice_key_sort(key), sl["id"]),
                     bucket="slices",
                     label=pos_label,
                     milestone_id=sl.get("milestone_id"),
@@ -2540,19 +2796,15 @@ class ViewBuilder:
         # acceptance
         if task["acceptance"]:
             latest_gate = task["gates"][-1] if task["gates"] else None
-            gate_text = latest_gate["text"] if latest_gate else ""
-            gate_verdict = latest_gate["verdict"] if latest_gate else None
+            gate_results = parse_gate_item_results(latest_gate["text"]) if latest_gate else {}
             ab = self._ensure_task_bucket(
                 tn, tid, "acceptance", 3, "验收", f"{len(task['acceptance'])} items"
             )
             for acc in task["acceptance"]:
                 num = acc["num"]
-                mentioned = re.search(rf"(?<![A-Za-z0-9])A{num}(?![0-9])", gate_text) is not None
-                if latest_gate and mentioned and gate_verdict == "pass":
-                    status = "pass"
-                    prov = "fact"
-                elif latest_gate and mentioned and gate_verdict == "fail":
-                    status = "fail"
+                result = gate_results.get(num)
+                if latest_gate and result in ("pass", "fail"):
+                    status = result
                     prov = "fact"
                 else:
                     status = "pending"
@@ -2641,6 +2893,7 @@ class ViewBuilder:
                 host=ev_host,
                 label="evidence",
                 source_type="evidence",
+                is_dir=True,
             )
             for ev in task["evidence"]:
                 fn = self._add_node(
@@ -2685,7 +2938,7 @@ class ViewBuilder:
                     path,
                     host="project",
                     label=path,
-                    source_type="test" if path.startswith("tests/") or "/tests/" in path else "doc",
+                    source_type="test" if path.startswith("tests/") or "/tests/" in path else "url",
                 )
                 source["meta"] = {
                     "prs": sorted(mod["prs"]),
@@ -2732,6 +2985,8 @@ class ViewBuilder:
             "files_count": len(pr["files"]),
             "files_truncated": pr["files_truncated"],
         }
+        if pr.get("ambiguous_tasks"):
+            meta["ambiguous_tasks"] = list(pr["ambiguous_tasks"])
         return self.checker.platform(
             source_type="github_pr",
             label=f"PR #{pr['number']}",
@@ -2746,8 +3001,18 @@ class ViewBuilder:
     ) -> dict[str, Any]:
         title = truncate_title(f"#{pr['number']} {pr.get('title') or 'PR'}")
         missing: list[str] = []
-        if not pr["files_known"]:
+        if not pr["files_known"] or pr["classification"] == "unknown":
             missing.append("files")
+        if pr.get("ambiguous_tasks"):
+            missing.append("ambiguous_task_mapping")
+        # A PR node is created exactly once per view (M3); if it was already attached,
+        # keep the canonical parent instead of raising duplicate node id.
+        if pr["id"] in self.nodes:
+            node = self.nodes[pr["id"]]
+            for token in missing:
+                if token not in node["missing"]:
+                    node["missing"].append(token)
+            return node
         node = self._add_node(
             pr["id"],
             "pr",
@@ -2770,6 +3035,14 @@ class ViewBuilder:
         missing: list[str] = []
         if not rel.get("commit_sha"):
             missing.append("commit_sha")
+        if rel.get("ambiguous_tasks"):
+            missing.append("ambiguous_task_mapping")
+        if rel["id"] in self.nodes:
+            node = self.nodes[rel["id"]]
+            for token in missing:
+                if token not in node["missing"]:
+                    node["missing"].append(token)
+            return node
         node = self._add_node(
             rel["id"],
             "release",
@@ -2790,6 +3063,8 @@ class ViewBuilder:
             "published_at": rel.get("published_at"),
             "created_at": rel.get("created_at"),
         }
+        if rel.get("ambiguous_tasks"):
+            meta["ambiguous_tasks"] = list(rel["ambiguous_tasks"])
         source, problems = self.checker.platform(
             source_type="github_release",
             label=f"release {rel['tag']}",
@@ -2802,33 +3077,36 @@ class ViewBuilder:
         if rel.get("commit_sha"):
             full_sha = str(rel["commit_sha"])
             cid = rel["commit_id"]
-            cnode = self._add_node(
-                cid,
-                "commit",
-                f"{short_sha(full_sha)} · release commit",
-                status="commit",
-                parent_id=node["id"],
-                sort_key=(0, 0, cid),
-                bucket=bucket,
-                label=label,
-                provenance="fact",
-            )
-            curl = github_commit_url(self.repo, full_sha)
-            valid = is_github_repo_url(curl, self.repo)
-            csrc = {
-                "type": "git_commit",
-                "label": f"commit {short_sha(full_sha)}",
-                "path": "",
-                "anchor": "",
-                "url": curl,
-                "exists": bool(valid),
-                "repo": self.repo,
-                "sha": short_sha(full_sha),
-                "meta": {"message": "release commit"},
-            }
-            if not valid:
-                self.checker._add_issue("", "", self.repo, curl, "url_mismatch")
-            self._attach_source(cnode, csrc, [] if valid else ["url"])
+            # Create the commit node exactly once, under the canonical release (M3);
+            # releases sharing a commit sha still get their own release node.
+            if self.commit_canonical_owner.get(cid) == rel["id"] and cid not in self.nodes:
+                cnode = self._add_node(
+                    cid,
+                    "commit",
+                    f"{short_sha(full_sha)} · release commit",
+                    status="commit",
+                    parent_id=node["id"],
+                    sort_key=(0, 0, cid),
+                    bucket=bucket,
+                    label=label,
+                    provenance="fact",
+                )
+                curl = github_commit_url(self.repo, full_sha)
+                valid = is_github_repo_url(curl, self.repo)
+                csrc = {
+                    "type": "git_commit",
+                    "label": f"commit {short_sha(full_sha)}",
+                    "path": "",
+                    "anchor": "",
+                    "url": curl,
+                    "exists": bool(valid),
+                    "repo": self.repo,
+                    "sha": short_sha(full_sha),
+                    "meta": {"message": "release commit"},
+                }
+                if not valid:
+                    self.checker._add_issue("", "", self.repo, curl, "url_mismatch")
+                self._attach_source(cnode, csrc, [] if valid else ["url"])
         return node
 
     def _create_root_decisions(self) -> None:
@@ -2968,13 +3246,14 @@ class ViewBuilder:
         )
         meta = {
             "as_of": self.as_of,
-            "generated_at": self.as_of,
+            "generated_at": self.generated_at,
             "head": self.head,
             "team_head": self.team_head,
             "facts_path": self.facts_path,
             "facts_replay": self.facts_replay,
             "platform_status": self.platform_status,
             "link_issues": issues,
+            "missing": list(self.meta_missing),
             "polish": {"enabled": False, "status": "disabled"},
         }
         project = {
@@ -3021,13 +3300,33 @@ def validate_view_model(view: Any) -> list[str]:
     if not isinstance(meta, dict):
         errors.append("meta must be object")
         return errors
-    for key in ("as_of", "generated_at", "head", "platform_status", "facts_replay", "link_issues", "polish"):
+    for key in (
+        "as_of",
+        "generated_at",
+        "head",
+        "team_head",
+        "platform_status",
+        "facts_replay",
+        "link_issues",
+        "polish",
+    ):
         if key not in meta:
             errors.append(f"meta missing key: {key}")
     if not isinstance(meta.get("as_of"), str) or not meta.get("as_of"):
         errors.append("meta.as_of must be non-empty string")
+    if not isinstance(meta.get("generated_at"), str) or not meta.get("generated_at"):
+        errors.append("meta.generated_at must be non-empty string")
     if not isinstance(meta.get("head"), str) or not meta.get("head"):
         errors.append("meta.head must be non-empty string")
+    team_head = meta.get("team_head")
+    if team_head is not None and (not isinstance(team_head, str) or not team_head):
+        errors.append("meta.team_head must be non-empty string or null")
+    if meta.get("platform_status") not in ("ok", "unavailable"):
+        errors.append("meta.platform_status must be ok|unavailable")
+    if "missing" in meta and (
+        not isinstance(meta["missing"], list) or not all(isinstance(x, str) for x in meta["missing"])
+    ):
+        errors.append("meta.missing must be list[str]")
     if not isinstance(meta.get("facts_replay"), bool):
         errors.append("meta.facts_replay must be bool")
     if not isinstance(meta.get("link_issues"), list):
@@ -3185,8 +3484,22 @@ def validate_view_model(view: Any) -> list[str]:
                     continue
                 if src["type"] not in SOURCE_TYPES:
                     errors.append(prefix + f"invalid source type: {src['type']}")
+                if not isinstance(src["exists"], bool) and src["exists"] is not None:
+                    errors.append(prefix + "source exists must be bool")
                 if not isinstance(src["url"], str) or not src["url"]:
                     errors.append(prefix + "source url must be non-empty")
+                elif not re.match(r"^https://github\.com/[^/\s]+/[^/\s]+/", src["url"]):
+                    errors.append(prefix + "source url must be a GitHub URL")
+                if isinstance(src["repo"], str) and src["repo"]:
+                    if isinstance(src["url"], str) and src["url"] and not is_github_repo_url(
+                        src["url"], src["repo"]
+                    ):
+                        errors.append(prefix + "source url repo mismatch")
+                as_text = src["path"] if isinstance(src["path"], str) else ""
+                if as_text:
+                    tail = src["url"].split(f"/{src['repo']}/", 1)[-1] if isinstance(src["url"], str) else ""
+                    if not (tail.startswith("blob/") or tail.startswith("tree/")):
+                        errors.append(prefix + "local source url must use /blob/ or /tree/")
                 if src["exists"] is False and not meta.get("link_issues"):
                     errors.append(prefix + "source exists=false but meta.link_issues empty")
                 if src["exists"] is False and src["url"] and not any(
@@ -3253,6 +3566,7 @@ def build_view_model(
     check_links: bool = True,
     facts_path: str | None = None,
     facts_replay: bool = False,
+    generated_at: str | None = None,
 ) -> dict[str, Any]:
     return ViewBuilder(
         project,
@@ -3262,4 +3576,5 @@ def build_view_model(
         check_links=check_links,
         facts_path=facts_path,
         facts_replay=facts_replay,
+        generated_at=generated_at,
     ).build()

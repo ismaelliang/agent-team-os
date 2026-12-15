@@ -301,6 +301,15 @@ def git_out(args: list[str]) -> str:
     return proc.stdout.strip() if proc.returncode == 0 else ""
 
 
+def collect_team_head(team_dir: Path) -> str | None:
+    """Return team repo branch@sha7 for view meta.team_head; None when git unavailable."""
+    branch = git_out(["-C", str(team_dir), "branch", "--show-current"])
+    sha = git_out(["-C", str(team_dir), "rev-parse", "HEAD"])
+    if not branch or not sha:
+        return None
+    return f"{branch}@{sha[:7]}"
+
+
 def collect_local(product_dir: Path, start: datetime, end: datetime) -> dict:
     log = git_out(
         [
@@ -578,6 +587,7 @@ def main() -> int:
         "github": github,
         "team_github": team_github,
         "local_git": collect_local(product_dir, start, end),
+        "team_head": collect_team_head(ROOT),
         "tasks": collect_tasks(ROOT, product_dir),
         "reports": collect_reports(ROOT, product_dir, start, end),
         "runs": [] if args.no_context else collect_runs(ROOT, start, end),

@@ -43,4 +43,4 @@ Worktree: `.worktrees/T-001`
 - SPEC：`docs/SPEC.md`
 - Knowledge：`docs/KNOWLEDGE.md`
 - Plan：`docs/plans/PLAN-001.md`
-- ADR：`docs/adr/ADR-001-time-semantics.md`
+- ADR：`docs/adr/`、`docs/adr/ADR-001-time-semantics.md`
