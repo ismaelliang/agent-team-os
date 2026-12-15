@@ -13,6 +13,109 @@
 3. 每个 agent 像员工一样有角色、权限、记忆、汇报线。这里用 **profile + RACI + 工具白名单 + 独立 worktree**。
 4. leader 不做具体事，只接收计划、进度、feat 提交、交付报告。这里用 **reporter + 审批卡 + 证据包**。
 
+## Human-Agent 协作流程（角色、权限、触发与人的参与）
+
+> 这是团队协作的**操作地图**：事实以 `agents/*/profile.yaml`、`scripts/run_agent.py`、`GATES.md`、`PROTOCOL.md` 与 GitHub 平台记录为准。本文档是接近权威的参考；角色/流程变更走 PR 并人工审批。
+
+### 角色与当前权限（来自 `agents/<role>/profile.yaml`）
+
+| Agent | 职责 | workdir | 当前 `allowed_tools` 要点 | 当前限制 / `denied_tools` | can_approve / can_merge |
+|---|---|---|---|---|---|
+| **planner** | 需求澄清、SPEC/ADR、任务拆分、计划 | `../qt-snapshot-recorder` | Read/Grep/Glob/Write/Edit；只读 git log/diff/status；python/pytest | 禁 git push、rm、sudo | false / false |
+| **developer** | 独立 worktree 实现、自测、commit/PR | `../qt-snapshot-recorder` | Read/Grep/Glob/Write/Edit；git、gh pr create/view/checks；pytest、python、ruff | 禁 gh pr merge、sudo、ssh | false / false |
+| **reviewer** | 独立审查 diff/契约/验收，提问题 | `../qt-snapshot-recorder` | Read/Grep/Glob/Write（Write 无路径限制，规范约定只写 REVIEW）；只读 git diff/log/status | 禁 Edit、git push、pytest、sudo；当前 `acceptEdits` 权限较宽（计划在 PLAN-REVIEW-001 硬化） | false / false |
+| **gatekeeper** | 干净环境验收、GATE 报告、证据 | `../qt-snapshot-recorder` | Read/Grep/Glob/Write（规范约定写 GATE/evidence）；pytest、python、只读 git、docker/systemctl/ssh | 禁 Edit、git push、rm | false / false |
+| **reporter** | BOARD、进度/交付/日报/周报、飞书汇报 | `agent-team` | Read/Grep/Glob/Write（规范约定写 BOARD/报告）；只读 git；teamctl/feishu_notify/feishu_file/gate_panel/query_approvals/collect_report_facts/linkify_ids | 禁 Edit、git push、gh pr merge、sudo、pytest | false / false |
+| **me / leader** | 目标、审批、裁定、最终责任 | — | GitHub/CLI/IM | — | **✅ 仅人可 approve / merge / tag** |
+
+> 当前是**弱规则**：`run_agent.py` 目前只把 `allowed_tools` 转成 `--allowedTools`，`denied_tools` 尚未转成 `--disallowedTools`；硬权限硬化、`--readonly`、orchestrator 只读角色是 `PLAN-BRIDGE-001` / `PLAN-REVIEW-001` 的待实现内容。
+
+### 协作流程图
+
+```mermaid
+flowchart TD
+    subgraph Human["人的入口"]
+        CLI["Agent CLI：Claude Code / Codex"]
+        GH["GitHub 网页：PR / review / merge / tag"]
+        IM["飞书 IM：@bot / 通知"]
+    end
+
+    subgraph Gates["阶段门 Gates"]
+        G0["G0 目标与范围<br/>leader / me"]
+        G1["G1 方案设计<br/>me + leader"]
+        G2["G2 代码与证据<br/>reviewer + gatekeeper<br/>关键 PR 由 me 审"]
+        G3["G3 发布<br/>me / leader"]
+    end
+
+    subgraph Agents["Agent 角色：run_agent.py 拉起"]
+        PL["planner<br/>规划 / 架构"]
+        DEV["developer<br/>实现 / 自测"]
+        REV["reviewer<br/>独立评审"]
+        GK["gatekeeper<br/>门禁 / QA"]
+        REP["reporter<br/>汇报 / 报告"]
+    end
+
+    CLI -->|"发任务 / 多轮补充要求"| PL
+    CLI -->|"显式 --role 调用"| DEV
+    CLI -->|"显式 --role 调用"| REV
+    CLI -->|"显式 --role 调用"| GK
+    IM -->|"当前仅 status/help/policy -> reporter"| REP
+
+    PL -->|"待定问题 / 计划卡"| CLI
+    PL -->|"任务卡 + PLAN/SPEC/ADR（Draft PR）"| G0
+    G0 -->|"人 review + merge PR"| G1
+    G1 -->|"me + leader 批准"| DEV
+    DEV -->|"worktree commit / push / PR"| G2
+    G2 -->|"PR diff + CI checks"| REV
+    REV -->|"must-fix / should-fix / question"| DEV
+    REV -->|"must-fix 关闭；REVIEW 非 approval"| GK
+    GK -->|"GATE 报告 + evidence；非 approval"| G2
+    G2 -->|"checks + REVIEW + GATE 齐备"| GH
+    GH -->|"人 review / merge = 审批事实"| G3
+    G3 -->|"leaders 批准 + 人工 tag / release"| REP
+    REP -->|"BOARD / 进度 / 交付 / 飞书摘要"| IM
+    IM -.->|"回复仅意图，不是审批事实"| GH
+```
+
+### 触发方式（截至 2026-12-15 的实际实现）
+
+| 入口 / 方式 | 实际行为 |
+|---|---|
+| **显式调用某角色** | `python scripts/run_agent.py --role <role> --task <id> --live --instruction "..."`；`--workdir` 可指向任务 worktree。由人或上层脚本显式启动，**没有自主的 agent-to-agent 调度** |
+| **planner 设计** | 目前必须显式 `--role planner`（或主会话代为组织）；`@agent-team-bridge` 还不会把消息路由给 planner |
+| **Feishu @bot** | 当前 `feishu_bridge.py` 关键词路由：现状/进度/报告类 → `query_project_status.py` → reporter；`/help` → 静态帮助；`merge/approve/合并` → 策略说明；其余多数文本兜底 → reporter。**只有 1 个飞书 bot `agent-team-bridge`**，profile 里的 `planner-bot/dev-bot/...` 尚未接入路由 |
+| **GitHub PR / CI** | 产品 repo 已有 `ci.yml`、确定性 `agent-review.yml`（脚本检查，非 LLM reviewer）、`pr-notify.yml`（飞书 @ + 链接）；team repo 的 CI/agent-review/pr-notify 仍是 `PLAN-BRIDGE-001` S3 设计，尚未实现 |
+| **报告/日报** | `scripts/run_report.py` 手动触发 collector + reporter + 飞书文件；`query_project_status.py` 供 @bot 状态查询；systemd timer 仅模板未安装；@bot 触发正式日报/周报未接 |
+| **Agent 间交接** | 目前靠人/脚本显式调用下一角色与 PR/文件产物；`PLAN-BRIDGE-001` 实现后才会加入只读 orchestrator 自然语言路由（设计已合并，未实现） |
+
+### 人的参与入口与行为
+
+| 人的入口 | 人会做的行为 |
+|---|---|
+| **Agent CLI（Claude Code / Codex）** | 发起任务/指定角色；回答 planner 的待定问题；审阅方案草稿并多轮反馈；批准/拒绝方案意图；让 developer 实现、让 reviewer 审查、让 gatekeeper 验收；查看日志与测试。**这里的文字讨论不是审批事实** |
+| **GitHub / GitLab 网页** | 看 PR Files changed / checks / review 评论；行内评论 / Request changes / 提出修改；**merge PR（G0/G1/G2 的审批事实）**；打 tag / 创建 release（G3）；配置 Secrets、处理 Actions；查看平台 merge/review 记录 |
+| **飞书 IM** | @bot 询问项目现状/进度、接收 PR/报告通知（@ + 链接）、表达待决定意图、催办；当前仅能触发 reporter 状态查询，不能 @planner/developer 自动派发；**群内不执行 merge，回复不算审批事实** |
+
+### Human 在哪些节点必须介入（强审核）
+
+| 节点 | 人做什么 | 平台事实 |
+|---|---|---|
+| **G0 目标与范围** | leader/me 确认任务卡 Goal / Non-goals / Acceptance；无验收标准不进入设计 | 文档 PR merge 记录 |
+| **G1 方案设计** | me 审技术方案，leader 批范围/计划/D1–D3；可多轮调整 SPEC/ADR/PLAN（Draft PR） | 文档 PR merge 记录；未批准不得写业务代码 |
+| **G2 代码与证据** | 关键 PR 由 me 审；小 feat 可由 agent reviewer 提意见，但**合并按钮必须人点**；人看架构、验收证据、残余风险，不必读每个 nit | GitHub PR review/merge + checks |
+| **G3 发布** | me/leader 批准 release PR + 部署证据后才能 tag / 部署 | tag/release + merge 记录 |
+| **异常节点** | blocked >30min、范围/验收变化、契约/时间语义歧义、事故/回滚由对应人裁定/批准 | issue/PR 评论 + 最终 merge |
+
+### 常见循环：reviewer ↔ developer 要迭代几轮？
+
+没有固定轮数，按 **must-fix 是否关闭**收敛：
+
+1. developer 在独立 worktree/分支完成实现，自测后 commit/push 开 PR；
+2. reviewer 以独立上下文读任务卡/验收/SPEC/ADR/diff/测试，输出 REVIEW（`blocked` / `pass-with-issues` / `no-blocking-issues`；**不是 approval**）；
+3. 有 must-fix → 打回 developer 修复 → 新 commit → reviewer 复审（如 T-002：r1 `blocked`（M1/M2）→ 修复 → r2 `pass-with-issues`）；
+4. must-fix 关闭后 → gatekeeper 在干净环境跑验收/GATE（pass/fail，**不是 approval**）→ 人 review/merge；
+5. 设计歧义打回 planner + 人裁定；架构/不可逆风险直接由人决定；nit 留给 developer，不阻塞人。
+
 ## 目录
 
 | 路径 | 作用 |
