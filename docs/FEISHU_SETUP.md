@@ -106,13 +106,22 @@ MCP 工具可用后，Claude 可以直接：
 - `im.v1.chat.list` 列群
 - 文档/日历等按权限启用
 
-### B5. Bridge 接入
+### B5. Bridge 接入（当前已实现最小闭环）
 
-Bridge 侧用同一套 app 凭证：
-- 发送：tenant_access_token + `im/v1/messages`（bot 身份）；
-- 接收：`lark-oapi` 长连接（无需公网 IP）或 webhook + 签名校验；
-- 路由：`chat_id` / `thread_id` / `@mention` → agent role；
-- 审批：卡片按钮回调 → 校验 `operator_id` 是否在 `me`/`leader` 白名单 → 写 `bus/approvals.jsonl`。
+```bash
+# 启动常驻轮询（读取 agent-team/.env）
+python scripts/feishu_bridge.py --interval 3
+
+# 本地模拟一条 @bot 消息（不发送到飞书）
+python scripts/feishu_bridge.py --simulate "汇报项目现状，总体进度" --dry-run
+```
+
+- 接收：轮询 `GET /im/v1/messages`（当前实现，不依赖事件订阅/长连接；权限需要 `im:message` + `im:message.group_msg`）；
+- 过滤：只响应 `FEISHU_ME_OPEN_ID` / `FEISHU_ALLOWED_USERS` 白名单用户，且消息必须 @bot；忽略 bot/app 消息；
+- 路由：自然语言现状/进度问题 → `reporter`（`scripts/query_project_status.py`：collector status facts + `run_agent.py --role reporter`）；help → 内置帮助；merge/审批 → 只回复策略说明；
+- 回复：先发 ack，再发纯文本简报（@提问人）；
+- 状态/日志：`runs/bridge/state.json`、`runs/bridge/bridge.log`；
+- 审批/merge/tag 仍由人在 GitHub 网页完成，不写本地审批账本、不做群内 merge 命令。
 
 ---
 

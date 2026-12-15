@@ -19,19 +19,25 @@ sudo systemctl enable --now agent-team-bridge
 `/etc/agent-team/bridge.env`（权限 600，属主 agent）：
 
 ```bash
-FEISHU_APP_ID=cli_xxx
-FEISHU_APP_SECRET=xxx
-FEISHU_VERIFICATION_TOKEN=xxx
-AGENT_TEAM_ALLOWED_CHATS=oc_xxx
-AGENT_TEAM_ALLOWED_USERS=ou_me,ou_leader
+LARK_APP_ID=cli_xxx
+LARK_APP_SECRET=xxx
+FEISHU_CHAT_ID=oc_xxx
+FEISHU_ME_OPEN_ID=ou_me
+# 可选：额外允许的用户（逗号分隔）
+# FEISHU_ALLOWED_USERS=ou_leader
+# 可选：项目与超时
+# FEISHU_BRIDGE_PROJECT=qt-snapshot-recorder
+# FEISHU_BRIDGE_TIMEOUT=540
 ```
+
+> 本地/当前机器直接放在 `agent-team/.env`（已 gitignore）；脚本会读取。
 
 ## 健康检查
 
 ```bash
 systemctl status agent-team-bridge
 journalctl -u agent-team-bridge -f
-curl -fsS http://127.0.0.1:8787/health
+tail -f runs/bridge/bridge.log
 ```
 
 ## 常见故障
