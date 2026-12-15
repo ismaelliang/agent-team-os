@@ -30,52 +30,14 @@
 
 > 当前是**弱规则**：`run_agent.py` 目前只把 `allowed_tools` 转成 `--allowedTools`，`denied_tools` 尚未转成 `--disallowedTools`；硬权限硬化、`--readonly`、orchestrator 只读角色是 `PLAN-BRIDGE-001` / `PLAN-REVIEW-001` 的待实现内容。
 
-### 协作流程图
+### 协作流程图（Excalidraw）
 
-```mermaid
-flowchart TD
-    subgraph Human["人的入口"]
-        CLI["Agent CLI：Claude Code / Codex"]
-        GH["GitHub 网页：PR / review / merge / tag"]
-        IM["飞书 IM：@bot / 通知"]
-    end
+![Human-Agent 协作流程图](docs/diagrams/human-agent-workflow.png)
 
-    subgraph Gates["阶段门 Gates"]
-        G0["G0 目标与范围<br/>leader / me"]
-        G1["G1 方案设计<br/>me + leader"]
-        G2["G2 代码与证据<br/>reviewer + gatekeeper<br/>关键 PR 由 me 审"]
-        G3["G3 发布<br/>me / leader"]
-    end
-
-    subgraph Agents["Agent 角色：run_agent.py 拉起"]
-        PL["planner<br/>规划 / 架构"]
-        DEV["developer<br/>实现 / 自测"]
-        REV["reviewer<br/>独立评审"]
-        GK["gatekeeper<br/>门禁 / QA"]
-        REP["reporter<br/>汇报 / 报告"]
-    end
-
-    CLI -->|"发任务 / 多轮补充要求"| PL
-    CLI -->|"显式 --role 调用"| DEV
-    CLI -->|"显式 --role 调用"| REV
-    CLI -->|"显式 --role 调用"| GK
-    IM -->|"当前仅 status/help/policy -> reporter"| REP
-
-    PL -->|"待定问题 / 计划卡"| CLI
-    PL -->|"任务卡 + PLAN/SPEC/ADR（Draft PR）"| G0
-    G0 -->|"人 review + merge PR"| G1
-    G1 -->|"me + leader 批准"| DEV
-    DEV -->|"worktree commit / push / PR"| G2
-    G2 -->|"PR diff + CI checks"| REV
-    REV -->|"must-fix / should-fix / question"| DEV
-    REV -->|"must-fix 关闭；REVIEW 非 approval"| GK
-    GK -->|"GATE 报告 + evidence；非 approval"| G2
-    G2 -->|"checks + REVIEW + GATE 齐备"| GH
-    GH -->|"人 review / merge = 审批事实"| G3
-    G3 -->|"leaders 批准 + 人工 tag / release"| REP
-    REP -->|"BOARD / 进度 / 交付 / 飞书摘要"| IM
-    IM -.->|"回复仅意图，不是审批事实"| GH
-```
+- 可编辑源文件：[docs/diagrams/human-agent-workflow.excalidraw](docs/diagrams/human-agent-workflow.excalidraw)
+- 渲染 PNG：[docs/diagrams/human-agent-workflow.png](docs/diagrams/human-agent-workflow.png)
+- 图例：橙 = 人的入口；紫 = Agent 执行；黄 = 人审批 Gate；浅蓝 = 产物 / 平台；深色 = 事实证据。
+- 使用 Excalidraw skill 生成；PNG 仅用于 GitHub/飞书预览，修改请编辑 `.excalidraw` 后重新渲染。
 
 ### 触发方式（截至 2026-12-15 的实际实现）
 
