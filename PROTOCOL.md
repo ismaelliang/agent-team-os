@@ -71,7 +71,7 @@ SPEC / ADR / reports / commits。
 - 任务分解（表格：id / 内容 / owner / 验收 / 依赖）
 - 架构决策与备选（链接 ADR）
 - 风险与待确认项
-- 需要 leader 决定什么（最多 3 条）
+- 需要 leader 决定什么（列出选项、默认建议与影响；不限制条数）
 
 ### PROGRESS（reporter）
 
