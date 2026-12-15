@@ -39,6 +39,59 @@
 - 图例：橙 = 人的入口；紫 = Agent 执行；黄 = 人审批 Gate；浅蓝 = 产物 / 平台；深色 = 事实证据。
 - 使用 Excalidraw skill 生成；PNG 仅用于 GitHub/飞书预览，修改请编辑 `.excalidraw` 后重新渲染。
 
+### 项目状态视图：动态 Markmap（不是 repo 里的固定文档）
+
+> 人最常做的动作就是“现在项目里有哪些任务？各自到哪一步了？在整个项目里处于什么位置？”。这类问题给 **人/leader** 看的输出应该是可展开的思维导图，而不是大表格或长文；表格适合 agent 消费，思维导图适合人脑一眼抓住结构。
+
+**视图定位**：Markmap 是一份**派生视图**，不提交到 repo 作为同步文档；事实始终来自：
+
+- 代码 / 单测 / `GATE` / `REVIEW` / evidence；
+- GitHub PR / merge / checks / release / commit；
+- 产品 `docs/` 的任务卡、PLAN、SPEC、INDEX、RISKS、KNOWLEDGE（状态与冲突会显式标注）。
+
+**视图回答三个问题**：
+
+1. **有哪些任务**：从任务卡 / INDEX / PLAN 派生（如 T-001、T-002；meta 项目则从 `docs/plans/` 与 PR 派生）。
+2. **各自生命周期在哪一步**：`planning → ready → doing → review → gate → done`，异常 `blocked`；状态以任务卡 + 平台事实叠加计算，冲突标 `⚠️（以平台为准）`。
+3. **任务在项目中的位置**：项目定位 → 里程碑/目标 → 任务 → slice/模块 → 验收/证据/PR；节点带链接，点击下钻 docs / PR / code / tests。
+
+**示例结构（每层约 10 行，Markmap 中可折叠展开）**：
+
+```text
+agent-team-os / qt-snapshot-recorder
+├─ 项目定位：au 500ms 全字段行情录制器 · 部署服务器 · 时间可审计
+├─ T-001 · 生命周期：planning（G1 待批）
+│  ├─ 位置：主交付 → PLAN-001 → S1–S5
+│  ├─ 现状：S1–S5 未开始；阻塞 T-001/D1–D3（日历源 / NTP 护栏 / 换月验收）
+│  └─ 证据：任务卡 · SPEC · ADR · PLAN · 平台无业务 PR
+├─ T-002 · 生命周期：done（v0.1.0 已发布）
+│  ├─ 位置：流程演示模块（不是 T-001 交付）
+│  ├─ 现状：G1/G2 补审未做；残余 R-S1/R-S4/R-S5
+│  └─ 证据：PR #1/#2 · GATE-T-002 · REVIEW r2
+└─ 需要人决定：PLAN-001 + D1–D3
+```
+
+**生成管线（设计）**：
+
+```text
+GitHub API + git + docs/任务卡/PLAN/INDEX + tests/GATE/REVIEW
+        │  script: project_view.py（确定性）
+        ▼
+view model JSON（节点 id / 状态 / 生命周期 / 位置 / 来源链接 / as_of HEAD）
+        │  render
+        ├─ Markmap Markdown + offline HTML → runs/views/<project>-<ts>.md|html（gitignored，不提交为固定文档）
+        └─ 10 行纯文本视图 → 飞书 @bot 回复 / 日报摘要
+```
+
+- **入口**：CLI（`project_view.py --project qt-snapshot-recorder --open`）；飞书 `@bot` 问“项目现状/任务地图/进度”（接入 orchestrator 后走 view tool）；日报/周报和给 leader 的汇报复用同一视图 + 10 行摘要。
+- **人机契约**：每层 ≤ 10 行；每行=`ID · 短语 · 生命周期/状态 · 来源链接`；默认只给顶层，展开/点击才下一层；不把长表格/长文当默认回答。
+- **不变量**：视图不反向成为事实源；不新增需要手工维护的固定 map 文档；链路/状态由代码、单测、PR/merge 和 docs 状态计算；视图渲染失败/平台不可用时 fail-closed 报错，不编造状态。
+- **待实现切片**（需按流程先补 PLAN/ADR 并人审批）：
+  1. S1 view model builder（facts + tasks + lifecycle + 项目位置）；
+  2. S2 Markmap Markdown / offline HTML 渲染 + 10 行文本渲染；
+  3. S3 CLI / 飞书 @bot / 日报与 leader 汇报接入；
+  4. S4 测试与验收（任务生命周期/层级/链接有效性/快照时间/无固定 map 文件入库）。
+
 ### 触发方式（截至 2026-12-15 的实际实现）
 
 | 入口 / 方式 | 实际行为 |
