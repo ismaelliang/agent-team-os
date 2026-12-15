@@ -13,6 +13,7 @@ worktrees/
 logs/
 data/
 *.jsonl
+!tests/fixtures/view/**/*.jsonl
 
 # python
 __pycache__/

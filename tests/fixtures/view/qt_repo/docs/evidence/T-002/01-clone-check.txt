@@ -1,0 +1,4 @@
+# 01 Clone and checkout check — T-002 gate
+# date: 2026-12-14
+# gatekeeper
+HEAD is now at febfee0 fix: align T-002 contract with SPEC 5.1 and make A2 reproducible

@@ -34,6 +34,8 @@ TZ = timezone(timedelta(hours=8))
 ROOT = Path(__file__).resolve().parents[1]
 RUNS_DIR = ROOT / "runs" / "reports"
 API = "https://api.github.com"
+PR_FILES_LIMIT = 100
+PR_BODY_EXCERPT_CHARS = 2000
 
 
 def load_env() -> None:
@@ -128,11 +130,29 @@ def checks_for(session: requests.Session, repo: str, sha: str) -> list[dict]:
     ]
 
 
+def pr_files_for(
+    session: requests.Session, repo: str, number: int, changed_files: int | None = None
+) -> tuple[list[str], bool]:
+    """Return (file paths, truncated). Up to PR_FILES_LIMIT paths; never guesses."""
+    data = gh_get(
+        session,
+        f"/repos/{repo}/pulls/{number}/files",
+        {"per_page": PR_FILES_LIMIT},
+    )
+    files = [f.get("filename") for f in (data or []) if isinstance(f, dict) and f.get("filename")]
+    truncated = len(files) >= PR_FILES_LIMIT
+    if changed_files is not None and len(files) < int(changed_files):
+        truncated = True
+    return files[:PR_FILES_LIMIT], truncated
+
+
 def pr_summary(session: requests.Session, repo: str, pr: dict, detail: bool = False) -> dict:
     if detail:
         pr = gh_get(session, f"/repos/{repo}/pulls/{pr['number']}")
     head = pr.get("head") or {}
     base = pr.get("base") or {}
+    files, files_truncated = pr_files_for(session, repo, pr["number"], pr.get("changed_files"))
+    body = pr.get("body") or ""
     return {
         "number": pr.get("number"),
         "title": pr.get("title"),
@@ -151,6 +171,9 @@ def pr_summary(session: requests.Session, repo: str, pr: dict, detail: bool = Fa
         "changed_files": pr.get("changed_files"),
         "created_at": pr.get("created_at"),
         "updated_at": pr.get("updated_at"),
+        "files": files,
+        "files_truncated": files_truncated,
+        "body_excerpt": body[:PR_BODY_EXCERPT_CHARS],
         "reviews": reviews_for(session, repo, pr["number"]),
         "checks": checks_for(session, repo, head.get("sha") or ""),
     }
@@ -172,22 +195,63 @@ def collect_repo_prs(session: requests.Session, repo: str, start: datetime, end:
     return {"merged_prs": merged, "open_prs": open_prs}
 
 
+def resolve_release_commit(
+    session: requests.Session, repo: str, tag: str | None, local_dir: Path | None = None
+) -> tuple[str | None, str | None, str | None]:
+    """Resolve a release tag to a commit sha without fabricating values.
+
+    Returns (commit_sha, source, error). Tries GitHub commits API first, then an
+    optional local git repo (`git rev-parse <tag>^{commit}`).
+    """
+    if not tag:
+        return None, None, "missing tag_name"
+    error = None
+    try:
+        data = gh_get(session, f"/repos/{repo}/commits/{tag}")
+        sha = data.get("sha") if isinstance(data, dict) else None
+        if sha:
+            return str(sha), "github", None
+        error = "github commit response missing sha"
+    except Exception as exc:  # noqa: BLE001
+        error = f"github: {exc}"[:300]
+    if local_dir is not None:
+        sha = git_out(["-C", str(local_dir), "rev-parse", "--verify", f"{tag}^{{commit}}"])
+        if sha:
+            return sha.splitlines()[0].strip(), "git", None
+        error = f"{error}; git: tag not found" if error else "git: tag not found"
+    return None, None, error or "unresolved"
+
+
 def collect_product_github(
-    session: requests.Session, repo: str, start: datetime, end: datetime, default_branch: str
+    session: requests.Session,
+    repo: str,
+    start: datetime,
+    end: datetime,
+    default_branch: str,
+    local_dir: Path | None = None,
 ) -> dict:
     data = collect_repo_prs(session, repo, start, end)
     releases = gh_get(session, f"/repos/{repo}/releases", {"per_page": 30})
-    data["releases"] = [
-        {
-            "tag_name": r.get("tag_name"),
-            "name": r.get("name"),
-            "created_at": r.get("created_at"),
-            "published_at": r.get("published_at"),
-            "html_url": r.get("html_url"),
-        }
-        for r in releases
-        if r.get("created_at") and in_period(r["created_at"], start, end)
-    ]
+    release_entries: list[dict] = []
+    for r in releases:
+        if not (r.get("created_at") and in_period(r["created_at"], start, end)):
+            continue
+        tag = r.get("tag_name")
+        commit_sha, sha_source, sha_error = resolve_release_commit(session, repo, tag, local_dir)
+        release_entries.append(
+            {
+                "tag_name": tag,
+                "name": r.get("name"),
+                "created_at": r.get("created_at"),
+                "published_at": r.get("published_at"),
+                "html_url": r.get("html_url"),
+                "target_commitish": r.get("target_commitish"),
+                "commit_sha": commit_sha,
+                "commit_sha_source": sha_source,
+                "commit_sha_error": sha_error,
+            }
+        )
+    data["releases"] = release_entries
     commits = gh_get(
         session,
         f"/repos/{repo}/commits",
@@ -212,9 +276,38 @@ def collect_product_github(
     return data
 
 
+def collect_team_github(
+    session: requests.Session,
+    project_repo: str | None,
+    team_repo: str | None,
+    start: datetime,
+    end: datetime,
+    primary: dict | None = None,
+) -> dict:
+    """Collect team PRs; for a meta project (repo == team_repo) reuse primary facts."""
+    if not team_repo:
+        return {}
+    if project_repo and project_repo == team_repo:
+        primary = primary or {}
+        return {
+            "merged_prs": primary.get("merged_prs", []),
+            "open_prs": primary.get("open_prs", []),
+        }
+    return collect_repo_prs(session, team_repo, start, end)
+
+
 def git_out(args: list[str]) -> str:
     proc = subprocess.run(["git", *args], text=True, capture_output=True)
     return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def collect_team_head(team_dir: Path) -> str | None:
+    """Return team repo branch@sha7 for view meta.team_head; None when git unavailable."""
+    branch = git_out(["-C", str(team_dir), "branch", "--show-current"])
+    sha = git_out(["-C", str(team_dir), "rev-parse", "HEAD"])
+    if not branch or not sha:
+        return None
+    return f"{branch}@{sha[:7]}"
 
 
 def collect_local(product_dir: Path, start: datetime, end: datetime) -> dict:
@@ -460,8 +553,11 @@ def main() -> int:
             start,
             end,
             project.get("default_branch", "develop"),
+            local_dir=product_dir,
         )
-        team_github = collect_repo_prs(session, team_repo, start, end) if team_repo else {}
+        team_github = collect_team_github(
+            session, project["repo"], team_repo, start, end, primary=github
+        )
     except Exception as exc:  # noqa: BLE001
         sys.exit(f"GitHub facts unavailable (fail closed): {exc}")
 
@@ -491,6 +587,7 @@ def main() -> int:
         "github": github,
         "team_github": team_github,
         "local_git": collect_local(product_dir, start, end),
+        "team_head": collect_team_head(ROOT),
         "tasks": collect_tasks(ROOT, product_dir),
         "reports": collect_reports(ROOT, product_dir, start, end),
         "runs": [] if args.no_context else collect_runs(ROOT, start, end),

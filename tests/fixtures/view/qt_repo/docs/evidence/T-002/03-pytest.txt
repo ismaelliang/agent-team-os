@@ -1,0 +1,5 @@
+# 03 pytest — T-002 gate
+# date: 2026-12-14
+# gatekeeper
+$ python -m pytest -q
+28 passed

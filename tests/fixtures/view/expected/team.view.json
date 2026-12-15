@@ -1,0 +1,2474 @@
+{
+  "meta": {
+    "as_of": "2026-12-15T17:00:00+08:00",
+    "facts_path": "tests/fixtures/view/team_status.facts.json",
+    "facts_replay": true,
+    "generated_at": "2026-12-15T17:00:00+08:00",
+    "head": "main@ddb4980",
+    "link_issues": [],
+    "missing": [],
+    "platform_status": "ok",
+    "polish": {
+      "enabled": false,
+      "status": "disabled"
+    },
+    "team_head": "main@ddb4980"
+  },
+  "nodes": {
+    "ADR-BRIDGE-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "ADR-BRIDGE-001",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "PLAN-BRIDGE-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:decisions",
+          "ADR-BRIDGE-001"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "ADR",
+          "meta": {},
+          "path": "docs/adr/ADR-BRIDGE-001-thin-transport-orchestrator.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/adr/ADR-BRIDGE-001-thin-transport-orchestrator.md"
+        }
+      ],
+      "status": "proposed",
+      "title": "薄 transport + orchestrator agent"
+    },
+    "ADR-REVIEW-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "ADR-REVIEW-001",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "PLAN-REVIEW-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:decisions",
+          "ADR-REVIEW-001"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "ADR",
+          "meta": {},
+          "path": "docs/adr/ADR-REVIEW-001-llm-reviewer-pipeline.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/adr/ADR-REVIEW-001-llm-reviewer-pipeline.md"
+        }
+      ],
+      "status": "proposed",
+      "title": "LLM Reviewer 流水线"
+    },
+    "BRIDGE-001/D1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "BRIDGE-001/D1",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-BRIDGE-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:decisions",
+          "BRIDGE-001/D1"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-BRIDGE-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md"
+        }
+      ],
+      "status": "approved",
+      "title": "聊天入口收到修改代码/文档/流程请求时是否自动派发 developer？"
+    },
+    "BRIDGE-001/D2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "BRIDGE-001/D2",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-BRIDGE-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:decisions",
+          "BRIDGE-001/D2"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-BRIDGE-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md"
+        }
+      ],
+      "status": "approved",
+      "title": "orchestrator 的 delegate 范围"
+    },
+    "BRIDGE-001/D3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "BRIDGE-001/D3",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-BRIDGE-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:decisions",
+          "BRIDGE-001/D3"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-BRIDGE-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md"
+        }
+      ],
+      "status": "approved",
+      "title": "Team repo GitHub Secrets 与门禁强度"
+    },
+    "PLAN-BRIDGE-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PLAN-BRIDGE-001/g:position",
+        "PLAN-BRIDGE-001/g:slices",
+        "PLAN-BRIDGE-001/g:decisions",
+        "PLAN-BRIDGE-001/g:prs"
+      ],
+      "conflicts": [
+        {
+          "doc_value": "proposed/TBD",
+          "evidence": [
+            "PR:ismaelliang/agent-team-os#7"
+          ],
+          "field": "approval",
+          "platform_value": "PR #7 merged",
+          "resolution": "platform"
+        }
+      ],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001",
+      "kind": "task",
+      "lifecycle": "ready",
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:agent-team-os/g:tasks",
+      "position": {
+        "bucket": "tasks",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:tasks",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-BRIDGE-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "ADR",
+          "meta": {},
+          "path": "docs/adr/ADR-BRIDGE-001-thin-transport-orchestrator.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/adr/ADR-BRIDGE-001-thin-transport-orchestrator.md"
+        }
+      ],
+      "status": "approved_design",
+      "title": "薄 Transport + Orchestrator Agent 与 Team…"
+    },
+    "PLAN-BRIDGE-001/S1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001/S1",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-BRIDGE-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:slices",
+          "PLAN-BRIDGE-001/S1"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-BRIDGE-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "Orchestrator 角色与 runner 权限硬化"
+    },
+    "PLAN-BRIDGE-001/S2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-BRIDGE-001/S1"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001/S2",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-BRIDGE-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:slices",
+          "PLAN-BRIDGE-001/S2"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-BRIDGE-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "确定性工具 + dispatch + bridge 瘦身"
+    },
+    "PLAN-BRIDGE-001/S3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001/S3",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-BRIDGE-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:slices",
+          "PLAN-BRIDGE-001/S3"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-BRIDGE-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "Team repo GitHub Actions 门禁"
+    },
+    "PLAN-BRIDGE-001/S4": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-BRIDGE-001/S2",
+        "PLAN-BRIDGE-001/S3"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001/S4",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 3,
+      "parent_id": "PLAN-BRIDGE-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:slices",
+          "PLAN-BRIDGE-001/S4"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-BRIDGE-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "文档与索引更新"
+    },
+    "PLAN-BRIDGE-001/g:decisions": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "BRIDGE-001/D1",
+        "BRIDGE-001/D2",
+        "BRIDGE-001/D3",
+        "ADR-BRIDGE-001"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001/g:decisions",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-BRIDGE-001",
+      "position": {
+        "bucket": "decisions",
+        "label": "决策",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:decisions"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "4 decisions",
+      "title": "决策"
+    },
+    "PLAN-BRIDGE-001/g:position": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001/g:position",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-BRIDGE-001",
+      "position": {
+        "bucket": "position",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:position"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "ready",
+      "title": "位置：PLAN 批准 → BRIDGE-001"
+    },
+    "PLAN-BRIDGE-001/g:prs": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PR:ismaelliang/agent-team-os#7"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001/g:prs",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "PLAN-BRIDGE-001",
+      "position": {
+        "bucket": "prs",
+        "label": "PR / Release",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:prs"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "1 PR · 0 release",
+      "title": "PR / Release"
+    },
+    "PLAN-BRIDGE-001/g:slices": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PLAN-BRIDGE-001/S1",
+        "PLAN-BRIDGE-001/S2",
+        "PLAN-BRIDGE-001/S3",
+        "PLAN-BRIDGE-001/S4"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-BRIDGE-001/g:slices",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-BRIDGE-001",
+      "position": {
+        "bucket": "slices",
+        "label": "切片",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:slices"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "4 slices",
+      "title": "切片"
+    },
+    "PLAN-REVIEW-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PLAN-REVIEW-001/g:position",
+        "PLAN-REVIEW-001/g:slices",
+        "PLAN-REVIEW-001/g:decisions",
+        "PLAN-REVIEW-001/g:prs"
+      ],
+      "conflicts": [
+        {
+          "doc_value": "proposed/TBD",
+          "evidence": [
+            "PR:ismaelliang/agent-team-os#8"
+          ],
+          "field": "approval",
+          "platform_value": "PR #8 merged",
+          "resolution": "platform"
+        }
+      ],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001",
+      "kind": "task",
+      "lifecycle": "ready",
+      "missing": [],
+      "order": 1,
+      "parent_id": "project:agent-team-os/g:tasks",
+      "position": {
+        "bucket": "tasks",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:tasks",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "ADR",
+          "meta": {},
+          "path": "docs/adr/ADR-REVIEW-001-llm-reviewer-pipeline.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/adr/ADR-REVIEW-001-llm-reviewer-pipeline.md"
+        }
+      ],
+      "status": "approved_design",
+      "title": "LLM Reviewer 流水线"
+    },
+    "PLAN-REVIEW-001/S1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/S1",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-REVIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:slices",
+          "PLAN-REVIEW-001/S1"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "上下文收集与隔离工作区"
+    },
+    "PLAN-REVIEW-001/S2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-REVIEW-001/S1"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/S2",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-REVIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:slices",
+          "PLAN-REVIEW-001/S2"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "Schema 校验、后处理、渲染与审计"
+    },
+    "PLAN-REVIEW-001/S3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/S3",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-REVIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:slices",
+          "PLAN-REVIEW-001/S3"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "权限硬化与 reviewer 角色更新"
+    },
+    "PLAN-REVIEW-001/S4": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-REVIEW-001/S2"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/S4",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 3,
+      "parent_id": "PLAN-REVIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:slices",
+          "PLAN-REVIEW-001/S4"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "输出通道（publish / PR 评论 / 飞书摘要）"
+    },
+    "PLAN-REVIEW-001/S5": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-REVIEW-001/S1",
+        "PLAN-REVIEW-001/S2",
+        "PLAN-REVIEW-001/S3",
+        "PLAN-REVIEW-001/S4"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/S5",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 4,
+      "parent_id": "PLAN-REVIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:slices",
+          "PLAN-REVIEW-001/S5"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "多轮闭环 + 质量评估 + 历史回放"
+    },
+    "PLAN-REVIEW-001/g:decisions": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "REVIEW-001/D1",
+        "REVIEW-001/D2",
+        "REVIEW-001/D3",
+        "ADR-REVIEW-001"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/g:decisions",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-REVIEW-001",
+      "position": {
+        "bucket": "decisions",
+        "label": "决策",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:decisions"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "4 decisions",
+      "title": "决策"
+    },
+    "PLAN-REVIEW-001/g:position": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/g:position",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-REVIEW-001",
+      "position": {
+        "bucket": "position",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:position"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "ready",
+      "title": "位置：PLAN 批准 → REVIEW-001"
+    },
+    "PLAN-REVIEW-001/g:prs": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PR:ismaelliang/agent-team-os#8"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/g:prs",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "PLAN-REVIEW-001",
+      "position": {
+        "bucket": "prs",
+        "label": "PR / Release",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:prs"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "1 PR · 0 release",
+      "title": "PR / Release"
+    },
+    "PLAN-REVIEW-001/g:slices": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PLAN-REVIEW-001/S1",
+        "PLAN-REVIEW-001/S2",
+        "PLAN-REVIEW-001/S3",
+        "PLAN-REVIEW-001/S4",
+        "PLAN-REVIEW-001/S5"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-REVIEW-001/g:slices",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-REVIEW-001",
+      "position": {
+        "bucket": "slices",
+        "label": "切片",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:slices"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "5 slices",
+      "title": "切片"
+    },
+    "PLAN-VIEW-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [
+        {
+          "id": "VIEW-001/D1",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "视图结构来源：是否允许额外的人工视图配置？"
+        },
+        {
+          "id": "VIEW-001/D2",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "飞书 @bot 视图入口：走 orchestrator/tools 还是 br…"
+        },
+        {
+          "id": "VIEW-001/D3",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "视图产物与日报：是否允许提交固定视图快照到 repo？"
+        }
+      ],
+      "children": [
+        "PLAN-VIEW-001/g:position",
+        "PLAN-VIEW-001/g:slices",
+        "PLAN-VIEW-001/g:decisions"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001",
+      "kind": "task",
+      "lifecycle": "planning",
+      "missing": [],
+      "order": 2,
+      "parent_id": "project:agent-team-os/g:tasks",
+      "position": {
+        "bucket": "tasks",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:tasks",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "doc:planning",
+      "title": "动态派生项目状态视图（Markmap + 10 行文本 + JSON）"
+    },
+    "PLAN-VIEW-001/S1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001/S1",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-VIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:slices",
+          "PLAN-VIEW-001/S1"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "view model builder"
+    },
+    "PLAN-VIEW-001/S2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-VIEW-001/S1"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001/S2",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-VIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:slices",
+          "PLAN-VIEW-001/S2"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "Markmap/text renderer + runtime outputs…"
+    },
+    "PLAN-VIEW-001/S3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-VIEW-001/S1",
+        "PLAN-VIEW-001/S2"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001/S3",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-VIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:slices",
+          "PLAN-VIEW-001/S3"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "CLI + 日报/leader 集成 + 飞书（orchestrator/to…"
+    },
+    "PLAN-VIEW-001/S4a": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-VIEW-001/S1",
+        "PLAN-VIEW-001/S2",
+        "PLAN-VIEW-001/S3"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001/S4a",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 3,
+      "parent_id": "PLAN-VIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:slices",
+          "PLAN-VIEW-001/S4a"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "测试/验收/证据"
+    },
+    "PLAN-VIEW-001/S4b": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "PLAN-VIEW-001/S1",
+        "PLAN-VIEW-001/S2",
+        "PLAN-VIEW-001/S3"
+      ],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001/S4b",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 4,
+      "parent_id": "PLAN-VIEW-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001/g:slices",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:slices",
+          "PLAN-VIEW-001/S4b"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "文档/索引/决策回填"
+    },
+    "PLAN-VIEW-001/g:decisions": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "VIEW-001/D1",
+        "VIEW-001/D2",
+        "VIEW-001/D3"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001/g:decisions",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-VIEW-001",
+      "position": {
+        "bucket": "decisions",
+        "label": "决策",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:decisions"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 decisions",
+      "title": "决策"
+    },
+    "PLAN-VIEW-001/g:position": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [
+        {
+          "id": "VIEW-001/D1",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "视图结构来源：是否允许额外的人工视图配置？"
+        },
+        {
+          "id": "VIEW-001/D2",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "飞书 @bot 视图入口：走 orchestrator/tools 还是 br…"
+        },
+        {
+          "id": "VIEW-001/D3",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "视图产物与日报：是否允许提交固定视图快照到 repo？"
+        }
+      ],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001/g:position",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-VIEW-001",
+      "position": {
+        "bucket": "position",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:position"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "planning",
+      "title": "位置：计划 → VIEW-001"
+    },
+    "PLAN-VIEW-001/g:slices": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PLAN-VIEW-001/S1",
+        "PLAN-VIEW-001/S2",
+        "PLAN-VIEW-001/S3",
+        "PLAN-VIEW-001/S4a",
+        "PLAN-VIEW-001/S4b"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PLAN-VIEW-001/g:slices",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-VIEW-001",
+      "position": {
+        "bucket": "slices",
+        "label": "切片",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:slices"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "5 slices",
+      "title": "切片"
+    },
+    "PR:ismaelliang/agent-team-os#1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#1",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:agent-team-os/g:platform",
+      "position": {
+        "bucket": "platform",
+        "label": "未映射",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:platform",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:platform",
+          "PR:ismaelliang/agent-team-os#1"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #1",
+          "meta": {
+            "base": "main",
+            "classification": "doc_only",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "docs/weak-rules",
+            "head_sha": "9da7715",
+            "merge_commit_sha": "9da7715",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 1,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "9da7715",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/1"
+        }
+      ],
+      "status": "merged",
+      "title": "#1 docs: adopt weak rules for agent per…"
+    },
+    "PR:ismaelliang/agent-team-os#2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#2",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "project:agent-team-os/g:platform",
+      "position": {
+        "bucket": "platform",
+        "label": "未映射",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:platform",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:platform",
+          "PR:ismaelliang/agent-team-os#2"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #2",
+          "meta": {
+            "base": "main",
+            "classification": "doc_only",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "docs/remove-merge-bot",
+            "head_sha": "8fa5171",
+            "merge_commit_sha": "8fa5171",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 2,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "8fa5171",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/2"
+        }
+      ],
+      "status": "merged",
+      "title": "#2 docs: remove merge bot instructions"
+    },
+    "PR:ismaelliang/agent-team-os#3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#3",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "project:agent-team-os/g:platform",
+      "position": {
+        "bucket": "platform",
+        "label": "未映射",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:platform",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:platform",
+          "PR:ismaelliang/agent-team-os#3"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #3",
+          "meta": {
+            "base": "main",
+            "classification": "code",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "feat/daily-report",
+            "head_sha": "9fb28b0",
+            "merge_commit_sha": "9fb28b0",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 3,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "9fb28b0",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/3"
+        }
+      ],
+      "status": "merged",
+      "title": "#3 feat: add daily report automation"
+    },
+    "PR:ismaelliang/agent-team-os#4": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#4",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "project:agent-team-os/g:platform",
+      "position": {
+        "bucket": "platform",
+        "label": "未映射",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:platform",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:platform",
+          "PR:ismaelliang/agent-team-os#4"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #4",
+          "meta": {
+            "base": "main",
+            "classification": "doc_only",
+            "files_count": 1,
+            "files_truncated": false,
+            "head": "docs/master-index",
+            "head_sha": "8ce1bd0",
+            "merge_commit_sha": "8ce1bd0",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 4,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "8ce1bd0",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/4"
+        }
+      ],
+      "status": "merged",
+      "title": "#4 docs: add master index"
+    },
+    "PR:ismaelliang/agent-team-os#5": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#5",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 4,
+      "parent_id": "project:agent-team-os/g:platform",
+      "position": {
+        "bucket": "platform",
+        "label": "未映射",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:platform",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:platform",
+          "PR:ismaelliang/agent-team-os#5"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #5",
+          "meta": {
+            "base": "main",
+            "classification": "doc_only",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "docs/project-docs-migration",
+            "head_sha": "7a46f5d",
+            "merge_commit_sha": "7a46f5d",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 5,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "7a46f5d",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/5"
+        }
+      ],
+      "status": "merged",
+      "title": "#5 docs: migrate project docs"
+    },
+    "PR:ismaelliang/agent-team-os#6": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#6",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 5,
+      "parent_id": "project:agent-team-os/g:platform",
+      "position": {
+        "bucket": "platform",
+        "label": "未映射",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:platform",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:platform",
+          "PR:ismaelliang/agent-team-os#6"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #6",
+          "meta": {
+            "base": "main",
+            "classification": "code",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "feat/feishu-bridge",
+            "head_sha": "a268a43",
+            "merge_commit_sha": "a268a43",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 6,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "a268a43",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/6"
+        }
+      ],
+      "status": "merged",
+      "title": "#6 feat: add minimal feishu bridge"
+    },
+    "PR:ismaelliang/agent-team-os#7": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#7",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-BRIDGE-001/g:prs",
+      "position": {
+        "bucket": "prs",
+        "label": "PLAN 批准 → BRIDGE-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-BRIDGE-001/g:prs",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-BRIDGE-001",
+          "PLAN-BRIDGE-001/g:prs",
+          "PR:ismaelliang/agent-team-os#7"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #7",
+          "meta": {
+            "base": "main",
+            "classification": "doc_only",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "docs/bridge-orchestrator-plan",
+            "head_sha": "4a255ef",
+            "merge_commit_sha": "4a255ef",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 7,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "4a255ef",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/7"
+        }
+      ],
+      "status": "merged",
+      "title": "#7 docs: add bridge and orchestrator pl…"
+    },
+    "PR:ismaelliang/agent-team-os#8": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#8",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-REVIEW-001/g:prs",
+      "position": {
+        "bucket": "prs",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:prs",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:prs",
+          "PR:ismaelliang/agent-team-os#8"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #8",
+          "meta": {
+            "base": "main",
+            "classification": "doc_only",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "docs/reviewer-pipeline-plan",
+            "head_sha": "3d2ca2f",
+            "merge_commit_sha": "3d2ca2f",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 8,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "3d2ca2f",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/8"
+        }
+      ],
+      "status": "merged",
+      "title": "#8 docs: add reviewer pipeline plan (PL…"
+    },
+    "PR:ismaelliang/agent-team-os#9": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "PR:ismaelliang/agent-team-os#9",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 6,
+      "parent_id": "project:agent-team-os/g:platform",
+      "position": {
+        "bucket": "platform",
+        "label": "未映射",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:platform",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:platform",
+          "PR:ismaelliang/agent-team-os#9"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #9",
+          "meta": {
+            "base": "main",
+            "classification": "doc_only",
+            "files_count": 1,
+            "files_truncated": false,
+            "head": "docs/human-agent-workflow-readme",
+            "head_sha": "ddb4980",
+            "merge_commit_sha": "ddb4980",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 9,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": "ddb4980",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/agent-team-os/pull/9"
+        }
+      ],
+      "status": "merged",
+      "title": "#9 docs: human-agent workflow README"
+    },
+    "REVIEW-001/D1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "REVIEW-001/D1",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-REVIEW-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:decisions",
+          "REVIEW-001/D1"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        }
+      ],
+      "status": "approved",
+      "title": "reviewer 是否允许运行只读 pytest？"
+    },
+    "REVIEW-001/D2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "REVIEW-001/D2",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-REVIEW-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:decisions",
+          "REVIEW-001/D2"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        }
+      ],
+      "status": "approved",
+      "title": "REVIEW 文件是否自动写入产品 repo？"
+    },
+    "REVIEW-001/D3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "REVIEW-001/D3",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-REVIEW-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "PLAN 批准 → REVIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-REVIEW-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-REVIEW-001",
+          "PLAN-REVIEW-001/g:decisions",
+          "REVIEW-001/D3"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-REVIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md"
+        }
+      ],
+      "status": "approved",
+      "title": "v1 是否自动发 PR 评论/飞书摘要？"
+    },
+    "VIEW-001/D1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "VIEW-001/D1",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "PLAN-VIEW-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:decisions",
+          "VIEW-001/D1"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "视图结构来源：是否允许额外的人工视图配置？"
+    },
+    "VIEW-001/D2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "VIEW-001/D2",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "PLAN-VIEW-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:decisions",
+          "VIEW-001/D2"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "飞书 @bot 视图入口：走 orchestrator/tools 还是 br…"
+    },
+    "VIEW-001/D3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "VIEW-001/D3",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "PLAN-VIEW-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "计划 → VIEW-001",
+        "milestone_id": null,
+        "parent_id": "PLAN-VIEW-001/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks",
+          "PLAN-VIEW-001",
+          "PLAN-VIEW-001/g:decisions",
+          "VIEW-001/D3"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "视图产物与日报：是否允许提交固定视图快照到 repo？"
+    },
+    "goal:agent-team-os": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "goal:agent-team-os",
+      "kind": "goal",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:agent-team-os",
+      "position": {
+        "bucket": "goal",
+        "label": "项目定位",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os",
+        "path": [
+          "project:agent-team-os",
+          "goal:agent-team-os"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "README.md",
+          "meta": {},
+          "path": "README.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/README.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "CHARTER.md",
+          "meta": {},
+          "path": "CHARTER.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/CHARTER.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "INDEX.md",
+          "meta": {},
+          "path": "INDEX.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/INDEX.md"
+        }
+      ],
+      "status": "defined",
+      "title": "human-agent 团队的操作系统"
+    },
+    "project:agent-team-os": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "goal:agent-team-os",
+        "project:agent-team-os/g:tasks",
+        "project:agent-team-os/g:decisions",
+        "project:agent-team-os/g:platform"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "project:agent-team-os",
+      "kind": "project",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": null,
+      "position": {
+        "bucket": "root",
+        "label": "agent-team-os",
+        "milestone_id": null,
+        "parent_id": null,
+        "path": [
+          "project:agent-team-os"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "README.md",
+          "meta": {},
+          "path": "README.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/README.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "CHARTER.md",
+          "meta": {},
+          "path": "CHARTER.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/CHARTER.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "INDEX.md",
+          "meta": {},
+          "path": "INDEX.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/INDEX.md"
+        }
+      ],
+      "status": "active",
+      "title": "agent-team-os · human-agent 团队的操作系统"
+    },
+    "project:agent-team-os/g:decisions": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "project:agent-team-os/g:decisions/PLAN-VIEW-001"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "project:agent-team-os/g:decisions",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "project:agent-team-os",
+      "position": {
+        "bucket": "decisions",
+        "label": "待决定",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:decisions"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 pending",
+      "title": "待决定"
+    },
+    "project:agent-team-os/g:decisions/PLAN-VIEW-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [
+        {
+          "id": "VIEW-001/D1",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "视图结构来源：是否允许额外的人工视图配置？"
+        },
+        {
+          "id": "VIEW-001/D2",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "飞书 @bot 视图入口：走 orchestrator/tools 还是 br…"
+        },
+        {
+          "id": "VIEW-001/D3",
+          "source": "docs/plans/PLAN-VIEW-001.md",
+          "text": "视图产物与日报：是否允许提交固定视图快照到 repo？"
+        }
+      ],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "project:agent-team-os/g:decisions/PLAN-VIEW-001",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:agent-team-os/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "待决定",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os/g:decisions",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:decisions",
+          "project:agent-team-os/g:decisions/PLAN-VIEW-001"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-VIEW-001.md",
+          "repo": "ismaelliang/agent-team-os",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "PLAN-VIEW-001 · 3 项待决定"
+    },
+    "project:agent-team-os/g:platform": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PR:ismaelliang/agent-team-os#1",
+        "PR:ismaelliang/agent-team-os#2",
+        "PR:ismaelliang/agent-team-os#3",
+        "PR:ismaelliang/agent-team-os#4",
+        "PR:ismaelliang/agent-team-os#5",
+        "PR:ismaelliang/agent-team-os#6",
+        "PR:ismaelliang/agent-team-os#9"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "project:agent-team-os/g:platform",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "project:agent-team-os",
+      "position": {
+        "bucket": "platform",
+        "label": "平台",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:platform"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "merged:9 open:0 release:none",
+      "title": "平台概览"
+    },
+    "project:agent-team-os/g:tasks": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PLAN-BRIDGE-001",
+        "PLAN-REVIEW-001",
+        "PLAN-VIEW-001"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "main@ddb4980",
+      "id": "project:agent-team-os/g:tasks",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "project:agent-team-os",
+      "position": {
+        "bucket": "tasks",
+        "label": "任务",
+        "milestone_id": null,
+        "parent_id": "project:agent-team-os",
+        "path": [
+          "project:agent-team-os",
+          "project:agent-team-os/g:tasks"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 items",
+      "title": "任务"
+    }
+  },
+  "project": {
+    "as_of": "2026-12-15T17:00:00+08:00",
+    "default_branch": "main",
+    "head": "main@ddb4980",
+    "kind": "meta",
+    "local_dir": "tests/fixtures/view/team_repo",
+    "name": "agent-team-os",
+    "release_branch": null,
+    "repo": "ismaelliang/agent-team-os",
+    "team_repo": "ismaelliang/agent-team-os"
+  },
+  "root_id": "project:agent-team-os",
+  "schema_version": "view.v1"
+}

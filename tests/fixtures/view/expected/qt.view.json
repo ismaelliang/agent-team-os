@@ -1,0 +1,3979 @@
+{
+  "meta": {
+    "as_of": "2026-12-15T17:00:00+08:00",
+    "facts_path": "tests/fixtures/view/qt_status.facts.json",
+    "facts_replay": true,
+    "generated_at": "2026-12-15T17:00:00+08:00",
+    "head": "develop@5f083ba",
+    "link_issues": [],
+    "missing": [],
+    "platform_status": "ok",
+    "polish": {
+      "enabled": false,
+      "status": "disabled"
+    },
+    "team_head": "main@ddb4980"
+  },
+  "nodes": {
+    "COMMIT:ismaelliang/qt-snapshot-recorder@d1e0f1b": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "COMMIT:ismaelliang/qt-snapshot-recorder@d1e0f1b",
+      "kind": "commit",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "REL:ismaelliang/qt-snapshot-recorder@v0.1.0",
+      "position": {
+        "bucket": "prs",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "REL:ismaelliang/qt-snapshot-recorder@v0.1.0",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:prs",
+          "REL:ismaelliang/qt-snapshot-recorder@v0.1.0",
+          "COMMIT:ismaelliang/qt-snapshot-recorder@d1e0f1b"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "commit d1e0f1b",
+          "meta": {
+            "message": "release commit"
+          },
+          "path": "",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": "d1e0f1b",
+          "type": "git_commit",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/commit/d1e0f1bbc6ac930c4f75d84c90e822a11f90a635"
+        }
+      ],
+      "status": "commit",
+      "title": "d1e0f1b · release commit"
+    },
+    "GATE-T-002": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "GATE-T-002",
+      "kind": "gate",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002/g:gates",
+      "position": {
+        "bucket": "gates",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:gates",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:gates",
+          "GATE-T-002"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "GATE",
+          "meta": {},
+          "path": "docs/reports/GATE-T-002.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/reports/GATE-T-002.md"
+        }
+      ],
+      "status": "pass",
+      "title": "GATE-T-002"
+    },
+    "K-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "K-001",
+      "kind": "knowledge",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+      "position": {
+        "bucket": "knowledge",
+        "label": "知识条目",
+        "milestone_id": null,
+        "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder/g:knowledge",
+          "K-001"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "k-001",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#k-001"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "KNOWLEDGE",
+          "meta": {},
+          "path": "docs/KNOWLEDGE.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/KNOWLEDGE.md"
+        }
+      ],
+      "status": "documented",
+      "title": "TqSdk 环境与登录"
+    },
+    "K-002": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "K-002",
+      "kind": "knowledge",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+      "position": {
+        "bucket": "knowledge",
+        "label": "知识条目",
+        "milestone_id": null,
+        "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder/g:knowledge",
+          "K-002"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "k-002",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#k-002"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "KNOWLEDGE",
+          "meta": {},
+          "path": "docs/KNOWLEDGE.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/KNOWLEDGE.md"
+        }
+      ],
+      "status": "documented",
+      "title": "au 主连与底层合约"
+    },
+    "K-003": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "K-003",
+      "kind": "knowledge",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+      "position": {
+        "bucket": "knowledge",
+        "label": "知识条目",
+        "milestone_id": null,
+        "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder/g:knowledge",
+          "K-003"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "k-003",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#k-003"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "KNOWLEDGE",
+          "meta": {},
+          "path": "docs/KNOWLEDGE.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/KNOWLEDGE.md"
+        }
+      ],
+      "status": "documented",
+      "title": "500ms 行情与休市"
+    },
+    "K-004": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "K-004",
+      "kind": "knowledge",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+      "position": {
+        "bucket": "knowledge",
+        "label": "知识条目",
+        "milestone_id": null,
+        "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder/g:knowledge",
+          "K-004"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "k-004",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#k-004"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "KNOWLEDGE",
+          "meta": {},
+          "path": "docs/KNOWLEDGE.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/KNOWLEDGE.md"
+        }
+      ],
+      "status": "documented",
+      "title": "本地时钟"
+    },
+    "K-005": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "K-005",
+      "kind": "knowledge",
+      "lifecycle": null,
+      "missing": [],
+      "order": 4,
+      "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+      "position": {
+        "bucket": "knowledge",
+        "label": "知识条目",
+        "milestone_id": null,
+        "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder/g:knowledge",
+          "K-005"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "k-005",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#k-005"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "KNOWLEDGE",
+          "meta": {},
+          "path": "docs/KNOWLEDGE.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/KNOWLEDGE.md"
+        }
+      ],
+      "status": "documented",
+      "title": "QT2026 的 tqsdk 资产"
+    },
+    "K-006": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "K-006",
+      "kind": "knowledge",
+      "lifecycle": null,
+      "missing": [],
+      "order": 5,
+      "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+      "position": {
+        "bucket": "knowledge",
+        "label": "知识条目",
+        "milestone_id": null,
+        "parent_id": "goal:qt-snapshot-recorder/g:knowledge",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder/g:knowledge",
+          "K-006"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "k-006",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#k-006"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "KNOWLEDGE",
+          "meta": {},
+          "path": "docs/KNOWLEDGE.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/KNOWLEDGE.md"
+        }
+      ],
+      "status": "documented",
+      "title": "期货夜盘与交易日"
+    },
+    "PR:ismaelliang/qt-snapshot-recorder#1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "PR:ismaelliang/qt-snapshot-recorder#1",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002/g:prs",
+      "position": {
+        "bucket": "prs",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:prs",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:prs",
+          "PR:ismaelliang/qt-snapshot-recorder#1"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #1",
+          "meta": {
+            "base": "develop",
+            "classification": "code",
+            "files_count": 5,
+            "files_truncated": false,
+            "head": "feat/T-002",
+            "head_sha": "cda11ce",
+            "merge_commit_sha": "d6c758a",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 1,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": "d6c758a",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/1"
+        }
+      ],
+      "status": "merged",
+      "title": "#1 T-002 minimal module + CI/agent revi…"
+    },
+    "PR:ismaelliang/qt-snapshot-recorder#2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "PR:ismaelliang/qt-snapshot-recorder#2",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-002/g:prs",
+      "position": {
+        "bucket": "prs",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:prs",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:prs",
+          "PR:ismaelliang/qt-snapshot-recorder#2"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #2",
+          "meta": {
+            "base": "main",
+            "classification": "code",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "release/2026.12",
+            "head_sha": "d1e0f1b",
+            "merge_commit_sha": "d1e0f1b",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 2,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": "d1e0f1b",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/2"
+        }
+      ],
+      "status": "merged",
+      "title": "#2 Merge PR #2: release v0.1.0 (T-002)"
+    },
+    "PR:ismaelliang/qt-snapshot-recorder#5": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "PR:ismaelliang/qt-snapshot-recorder#5",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-002/g:prs",
+      "position": {
+        "bucket": "prs",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:prs",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:prs",
+          "PR:ismaelliang/qt-snapshot-recorder#5"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #5",
+          "meta": {
+            "base": "develop",
+            "classification": "doc_only",
+            "files_count": 1,
+            "files_truncated": false,
+            "head": "gate/T-002-g0",
+            "head_sha": "96d5e63",
+            "merge_commit_sha": "96d5e63",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 5,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": "96d5e63",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/5"
+        }
+      ],
+      "status": "merged",
+      "title": "#5 docs(T-002): add G0 requirements"
+    },
+    "PR:ismaelliang/qt-snapshot-recorder#8": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "PR:ismaelliang/qt-snapshot-recorder#8",
+      "kind": "pr",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:qt-snapshot-recorder/g:platform",
+      "position": {
+        "bucket": "platform",
+        "label": "未映射",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:platform",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:platform",
+          "PR:ismaelliang/qt-snapshot-recorder#8"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PR #8",
+          "meta": {
+            "base": "develop",
+            "classification": "doc_only",
+            "files_count": 2,
+            "files_truncated": false,
+            "head": "docs/migrate-project-docs",
+            "head_sha": "5f083ba",
+            "merge_commit_sha": "5f083ba",
+            "merged": true,
+            "merged_by": "ismaelliang",
+            "number": 8,
+            "state": "closed"
+          },
+          "path": "",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": "5f083ba",
+          "type": "github_pr",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/pull/8"
+        }
+      ],
+      "status": "merged",
+      "title": "#8 docs: migrate project docs to produc…"
+    },
+    "R-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "R-001",
+      "kind": "risk",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:qt-snapshot-recorder/g:risks",
+      "position": {
+        "bucket": "risks",
+        "label": "项目风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:risks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks",
+          "R-001"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "RISKS",
+          "meta": {},
+          "path": "docs/RISKS.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/RISKS.md"
+        },
+        {
+          "anchor": "r-001",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#r-001"
+        }
+      ],
+      "status": "中",
+      "title": "tqsdk 免费行情连接不稳定"
+    },
+    "R-002": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "R-002",
+      "kind": "risk",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "project:qt-snapshot-recorder/g:risks",
+      "position": {
+        "bucket": "risks",
+        "label": "项目风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:risks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks",
+          "R-002"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "RISKS",
+          "meta": {},
+          "path": "docs/RISKS.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/RISKS.md"
+        },
+        {
+          "anchor": "r-002",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#r-002"
+        }
+      ],
+      "status": "中",
+      "title": "服务器时钟漂移"
+    },
+    "R-003": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "R-003",
+      "kind": "risk",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "project:qt-snapshot-recorder/g:risks",
+      "position": {
+        "bucket": "risks",
+        "label": "项目风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:risks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks",
+          "R-003"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "RISKS",
+          "meta": {},
+          "path": "docs/RISKS.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/RISKS.md"
+        },
+        {
+          "anchor": "r-003",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#r-003"
+        }
+      ],
+      "status": "中",
+      "title": "夜盘跨日/节假日归属错误"
+    },
+    "R-004": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "R-004",
+      "kind": "risk",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "project:qt-snapshot-recorder/g:risks",
+      "position": {
+        "bucket": "risks",
+        "label": "项目风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:risks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks",
+          "R-004"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "RISKS",
+          "meta": {},
+          "path": "docs/RISKS.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/RISKS.md"
+        },
+        {
+          "anchor": "r-004",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#r-004"
+        }
+      ],
+      "status": "中",
+      "title": "主连换月导致 symbol 变化"
+    },
+    "R-005": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "R-005",
+      "kind": "risk",
+      "lifecycle": null,
+      "missing": [],
+      "order": 4,
+      "parent_id": "project:qt-snapshot-recorder/g:risks",
+      "position": {
+        "bucket": "risks",
+        "label": "项目风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:risks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks",
+          "R-005"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "RISKS",
+          "meta": {},
+          "path": "docs/RISKS.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/RISKS.md"
+        },
+        {
+          "anchor": "r-005",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#r-005"
+        }
+      ],
+      "status": "低",
+      "title": "磁盘增长/未清理"
+    },
+    "R-006": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "R-006",
+      "kind": "risk",
+      "lifecycle": null,
+      "missing": [],
+      "order": 5,
+      "parent_id": "project:qt-snapshot-recorder/g:risks",
+      "position": {
+        "bucket": "risks",
+        "label": "项目风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:risks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks",
+          "R-006"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "RISKS",
+          "meta": {},
+          "path": "docs/RISKS.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/RISKS.md"
+        },
+        {
+          "anchor": "r-006",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#r-006"
+        }
+      ],
+      "status": "中",
+      "title": "Bridge 掉线/重启丢消息"
+    },
+    "R-007": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "R-007",
+      "kind": "risk",
+      "lifecycle": null,
+      "missing": [],
+      "order": 6,
+      "parent_id": "project:qt-snapshot-recorder/g:risks",
+      "position": {
+        "bucket": "risks",
+        "label": "项目风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:risks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks",
+          "R-007"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "RISKS",
+          "meta": {},
+          "path": "docs/RISKS.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/RISKS.md"
+        },
+        {
+          "anchor": "r-007",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#r-007"
+        }
+      ],
+      "status": "中",
+      "title": "agent 越权/误改共享文件"
+    },
+    "R-008": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "R-008",
+      "kind": "risk",
+      "lifecycle": null,
+      "missing": [],
+      "order": 7,
+      "parent_id": "project:qt-snapshot-recorder/g:risks",
+      "position": {
+        "bucket": "risks",
+        "label": "项目风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:risks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks",
+          "R-008"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "RISKS",
+          "meta": {},
+          "path": "docs/RISKS.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/RISKS.md"
+        },
+        {
+          "anchor": "r-008",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#r-008"
+        }
+      ],
+      "status": "高",
+      "title": "把休市误判为数据缺口"
+    },
+    "REL:ismaelliang/qt-snapshot-recorder@v0.1.0": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "COMMIT:ismaelliang/qt-snapshot-recorder@d1e0f1b"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "REL:ismaelliang/qt-snapshot-recorder@v0.1.0",
+      "kind": "release",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "T-002/g:prs",
+      "position": {
+        "bucket": "prs",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:prs",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:prs",
+          "REL:ismaelliang/qt-snapshot-recorder@v0.1.0"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "release v0.1.0",
+          "meta": {
+            "commit_sha": "d1e0f1b",
+            "created_at": "2026-12-14T12:00:00+08:00",
+            "name": "v0.1.0 — T-002 workflow demo",
+            "published_at": "2026-12-14T12:05:00+08:00",
+            "tag_name": "v0.1.0",
+            "target_commitish": "main"
+          },
+          "path": "",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": "d1e0f1b",
+          "type": "github_release",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/releases/tag/v0.1.0"
+        }
+      ],
+      "status": "released:v0.1.0",
+      "title": "release v0.1.0"
+    },
+    "REVIEW-T-002": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "REVIEW-T-002",
+      "kind": "review",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002/g:reviews",
+      "position": {
+        "bucket": "reviews",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:reviews",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:reviews",
+          "REVIEW-T-002"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "REVIEW",
+          "meta": {},
+          "path": "docs/reviews/REVIEW-T-002.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/reviews/REVIEW-T-002.md"
+        }
+      ],
+      "status": "blocked",
+      "title": "REVIEW-T-002"
+    },
+    "REVIEW-T-002-r2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "REVIEW-T-002-r2",
+      "kind": "review",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-002/g:reviews",
+      "position": {
+        "bucket": "reviews",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:reviews",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:reviews",
+          "REVIEW-T-002-r2"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "REVIEW",
+          "meta": {},
+          "path": "docs/reviews/REVIEW-T-002-r2.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/reviews/REVIEW-T-002-r2.md"
+        }
+      ],
+      "status": "pass-with-issues",
+      "title": "REVIEW-T-002-r2"
+    },
+    "T-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [
+        {
+          "id": "T-001/D1",
+          "source": "docs/INDEX.md",
+          "text": "交易日历 / 节假日数据源"
+        },
+        {
+          "id": "T-001/D2",
+          "source": "docs/INDEX.md",
+          "text": "时钟护栏强度"
+        },
+        {
+          "id": "T-001/D3",
+          "source": "docs/INDEX.md",
+          "text": "换月验收方式"
+        }
+      ],
+      "children": [
+        "T-001/g:position",
+        "T-001/g:slices",
+        "T-001/g:decisions",
+        "T-001/g:acceptance"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001",
+      "kind": "task",
+      "lifecycle": "planning",
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:qt-snapshot-recorder/g:tasks",
+      "position": {
+        "bucket": "tasks",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:tasks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        },
+        {
+          "anchor": "t-001",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/SPEC.md",
+          "meta": {},
+          "path": "docs/SPEC.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/SPEC.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/KNOWLEDGE.md",
+          "meta": {},
+          "path": "docs/KNOWLEDGE.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/KNOWLEDGE.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/adr",
+          "meta": {},
+          "path": "docs/adr",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/tree/develop/docs/adr"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/adr/ADR-001-time-semantics.md",
+          "meta": {},
+          "path": "docs/adr/ADR-001-time-semantics.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/adr/ADR-001-time-semantics.md"
+        }
+      ],
+      "status": "doc:planning",
+      "title": "au 500ms 快照录制器"
+    },
+    "T-001/A1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/A1",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-001/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance",
+          "T-001/A1"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "实时性"
+    },
+    "T-001/A2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/A2",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-001/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance",
+          "T-001/A2"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "完整性"
+    },
+    "T-001/A3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/A3",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-001/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance",
+          "T-001/A3"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "时间语义"
+    },
+    "T-001/A4": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/A4",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "T-001/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance",
+          "T-001/A4"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "缺口审计"
+    },
+    "T-001/A5": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/A5",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 4,
+      "parent_id": "T-001/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance",
+          "T-001/A5"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "崩溃恢复"
+    },
+    "T-001/A6": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/A6",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 5,
+      "parent_id": "T-001/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance",
+          "T-001/A6"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "日切与对账"
+    },
+    "T-001/A7": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/A7",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 6,
+      "parent_id": "T-001/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance",
+          "T-001/A7"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "运行与部署"
+    },
+    "T-001/A8": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/A8",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 7,
+      "parent_id": "T-001/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance",
+          "T-001/A8"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "回放测试"
+    },
+    "T-001/D1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/D1",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:decisions",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:decisions",
+          "T-001/D1"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "t-001-d1",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-d1"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "交易日历 / 节假日数据源"
+    },
+    "T-001/D2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/D2",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:decisions",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:decisions",
+          "T-001/D2"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "t-001-d2",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-d2"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "时钟护栏强度"
+    },
+    "T-001/D3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/D3",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-001/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001/g:decisions",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:decisions",
+          "T-001/D3"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "t-001-d3",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-d3"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "换月验收方式"
+    },
+    "T-001/M1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/M1",
+      "kind": "milestone",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:qt-snapshot-recorder/g:milestones",
+      "position": {
+        "bucket": "milestones",
+        "label": "T-001 里程碑",
+        "milestone_id": "T-001/M1",
+        "parent_id": "project:qt-snapshot-recorder/g:milestones",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:milestones",
+          "T-001/M1"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "planned",
+      "title": "S1+S2 完成 → 内部 gate（录制 + 审计可用）"
+    },
+    "T-001/M2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/M2",
+      "kind": "milestone",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "project:qt-snapshot-recorder/g:milestones",
+      "position": {
+        "bucket": "milestones",
+        "label": "T-001 里程碑",
+        "milestone_id": "T-001/M2",
+        "parent_id": "project:qt-snapshot-recorder/g:milestones",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:milestones",
+          "T-001/M2"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "planned",
+      "title": "S3+S4 完成 → 本地/准生产可跑"
+    },
+    "T-001/M3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/M3",
+      "kind": "milestone",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "project:qt-snapshot-recorder/g:milestones",
+      "position": {
+        "bucket": "milestones",
+        "label": "T-001 里程碑",
+        "milestone_id": "T-001/M3",
+        "parent_id": "project:qt-snapshot-recorder/g:milestones",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:milestones",
+          "T-001/M3"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "planned",
+      "title": "S5 证据齐 → reporter 出 DELIVERY-001，leader…"
+    },
+    "T-001/S1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/S1",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": "T-001/M1",
+        "parent_id": "T-001/g:slices",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:slices",
+          "T-001/S1"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "t-001-s1",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-s1"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "录制核心"
+    },
+    "T-001/S2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "T-001/S1"
+      ],
+      "head": "develop@5f083ba",
+      "id": "T-001/S2",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": "T-001/M1",
+        "parent_id": "T-001/g:slices",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:slices",
+          "T-001/S2"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "t-001-s2",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-s2"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "日历/时段/缺口审计"
+    },
+    "T-001/S3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "T-001/S1",
+        "T-001/S2"
+      ],
+      "head": "develop@5f083ba",
+      "id": "T-001/S3",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": "T-001/M2",
+        "parent_id": "T-001/g:slices",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:slices",
+          "T-001/S3"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "t-001-s3",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-s3"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "日切/Parquet/manifest"
+    },
+    "T-001/S4": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "T-001/S1",
+        "T-001/S2",
+        "T-001/S3"
+      ],
+      "head": "develop@5f083ba",
+      "id": "T-001/S4",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 3,
+      "parent_id": "T-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": "T-001/M2",
+        "parent_id": "T-001/g:slices",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:slices",
+          "T-001/S4"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "t-001-s4",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-s4"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "韧性/健康/部署件"
+    },
+    "T-001/S5": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [
+        "T-001/S1",
+        "T-001/S2",
+        "T-001/S3",
+        "T-001/S4"
+      ],
+      "head": "develop@5f083ba",
+      "id": "T-001/S5",
+      "kind": "slice",
+      "lifecycle": "unknown",
+      "missing": [],
+      "order": 4,
+      "parent_id": "T-001/g:slices",
+      "position": {
+        "bucket": "slices",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": "T-001/M3",
+        "parent_id": "T-001/g:slices",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:slices",
+          "T-001/S5"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "t-001-s5",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-001-s5"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "PLAN",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "pending",
+      "title": "验收证据"
+    },
+    "T-001/g:acceptance": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-001/A1",
+        "T-001/A2",
+        "T-001/A3",
+        "T-001/A4",
+        "T-001/A5",
+        "T-001/A6",
+        "T-001/A7",
+        "T-001/A8"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/g:acceptance",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "T-001",
+      "position": {
+        "bucket": "acceptance",
+        "label": "验收",
+        "milestone_id": null,
+        "parent_id": "T-001",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:acceptance"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "8 items",
+      "title": "验收"
+    },
+    "T-001/g:decisions": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-001/D1",
+        "T-001/D2",
+        "T-001/D3"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/g:decisions",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-001",
+      "position": {
+        "bucket": "decisions",
+        "label": "决策",
+        "milestone_id": null,
+        "parent_id": "T-001",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:decisions"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 decisions",
+      "title": "决策"
+    },
+    "T-001/g:position": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [
+        {
+          "id": "T-001/D1",
+          "source": "docs/INDEX.md",
+          "text": "交易日历 / 节假日数据源"
+        },
+        {
+          "id": "T-001/D2",
+          "source": "docs/INDEX.md",
+          "text": "时钟护栏强度"
+        },
+        {
+          "id": "T-001/D3",
+          "source": "docs/INDEX.md",
+          "text": "换月验收方式"
+        }
+      ],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/g:position",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-001",
+      "position": {
+        "bucket": "position",
+        "label": "主交付 → PLAN-001",
+        "milestone_id": null,
+        "parent_id": "T-001",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:position"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "planning",
+      "title": "位置：主交付 → PLAN-001"
+    },
+    "T-001/g:slices": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-001/S1",
+        "T-001/S2",
+        "T-001/S3",
+        "T-001/S4",
+        "T-001/S5"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-001/g:slices",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-001",
+      "position": {
+        "bucket": "slices",
+        "label": "切片",
+        "milestone_id": null,
+        "parent_id": "T-001",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-001",
+          "T-001/g:slices"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "5 slices",
+      "title": "切片"
+    },
+    "T-002": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-002/g:position",
+        "T-002/g:decisions",
+        "T-002/g:acceptance",
+        "T-002/g:reviews",
+        "T-002/g:gates",
+        "T-002/g:evidence",
+        "T-002/g:modules",
+        "T-002/g:prs"
+      ],
+      "conflicts": [
+        {
+          "doc_value": "ready",
+          "evidence": [
+            "PR:ismaelliang/qt-snapshot-recorder#1",
+            "PR:ismaelliang/qt-snapshot-recorder#2",
+            "REL:ismaelliang/qt-snapshot-recorder@v0.1.0"
+          ],
+          "field": "lifecycle",
+          "platform_value": "done",
+          "resolution": "platform"
+        }
+      ],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002",
+      "kind": "task",
+      "lifecycle": "done",
+      "missing": [],
+      "order": 1,
+      "parent_id": "project:qt-snapshot-recorder/g:tasks",
+      "position": {
+        "bucket": "tasks",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:tasks",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-002-workflow-demo.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-002-workflow-demo.md"
+        },
+        {
+          "anchor": "t-002",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-002"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/SPEC.md",
+          "meta": {},
+          "path": "docs/SPEC.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/SPEC.md"
+        }
+      ],
+      "status": "released:v0.1.0",
+      "title": "走通 agent 工作流：最小可验证模块"
+    },
+    "T-002/A1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/A1",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:acceptance",
+          "T-002/A1"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-002-workflow-demo.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-002-workflow-demo.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "GATE",
+          "meta": {},
+          "path": "docs/reports/GATE-T-002.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/reports/GATE-T-002.md"
+        }
+      ],
+      "status": "pass",
+      "title": "python -m pytest -q 全绿。"
+    },
+    "T-002/A2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/A2",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-002/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:acceptance",
+          "T-002/A2"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-002-workflow-demo.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-002-workflow-demo.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "GATE",
+          "meta": {},
+          "path": "docs/reports/GATE-T-002.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/reports/GATE-T-002.md"
+        }
+      ],
+      "status": "pass",
+      "title": "干净 checkout 下 pip install -e . 后可复现 CLI…"
+    },
+    "T-002/A3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/A3",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-002/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:acceptance",
+          "T-002/A3"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-002-workflow-demo.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-002-workflow-demo.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "GATE",
+          "meta": {},
+          "path": "docs/reports/GATE-T-002.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/reports/GATE-T-002.md"
+        }
+      ],
+      "status": "pass",
+      "title": "10:15–10:30 休市不计为缺口；已知缺口被正确识别。"
+    },
+    "T-002/A4": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/A4",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "T-002/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:acceptance",
+          "T-002/A4"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-002-workflow-demo.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-002-workflow-demo.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "GATE",
+          "meta": {},
+          "path": "docs/reports/GATE-T-002.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/reports/GATE-T-002.md"
+        }
+      ],
+      "status": "pass",
+      "title": "仅用 Python 标准库 + pytest，无网络依赖。"
+    },
+    "T-002/A5": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/A5",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 4,
+      "parent_id": "T-002/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:acceptance",
+          "T-002/A5"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-002-workflow-demo.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-002-workflow-demo.md"
+        }
+      ],
+      "status": "pending",
+      "title": "一个 worktree 内完成，commit 信息说明改了什么；不 push。"
+    },
+    "T-002/A6": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/A6",
+      "kind": "acceptance",
+      "lifecycle": null,
+      "missing": [],
+      "order": 5,
+      "parent_id": "T-002/g:acceptance",
+      "position": {
+        "bucket": "acceptance",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:acceptance",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:acceptance",
+          "T-002/A6"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-002-workflow-demo.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-002-workflow-demo.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "GATE",
+          "meta": {},
+          "path": "docs/reports/GATE-T-002.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/reports/GATE-T-002.md"
+        }
+      ],
+      "status": "pass",
+      "title": "空 session windows 必须 fail-loud（非 0 退出），…"
+    },
+    "T-002/D1": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/D1",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:decisions",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:decisions",
+          "T-002/D1"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "t-002-d1",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-002-d1"
+        }
+      ],
+      "status": "resolved",
+      "title": "快照标识字段"
+    },
+    "T-002/D2": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/D2",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-002/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:decisions",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:decisions",
+          "T-002/D2"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "t-002-d2",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-002-d2"
+        }
+      ],
+      "status": "resolved",
+      "title": "审计窗口来源"
+    },
+    "T-002/D3": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/D3",
+      "kind": "decision",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-002/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:decisions",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:decisions",
+          "T-002/D3"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "t-002-d3",
+          "exists": true,
+          "label": "INDEX",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md#t-002-d3"
+        }
+      ],
+      "status": "resolved",
+      "title": "缺口原因"
+    },
+    "T-002/evidence": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-002/evidence/01-clone-check",
+        "T-002/evidence/02-pip-install",
+        "T-002/evidence/03-pytest"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/evidence",
+      "kind": "evidence",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002/g:evidence",
+      "position": {
+        "bucket": "evidence",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:evidence",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:evidence",
+          "T-002/evidence"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "evidence",
+          "meta": {},
+          "path": "docs/evidence/T-002",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "evidence",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/tree/develop/docs/evidence/T-002"
+        }
+      ],
+      "status": "3 files",
+      "title": "T-002 证据目录"
+    },
+    "T-002/evidence/01-clone-check": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/evidence/01-clone-check",
+      "kind": "evidence",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002/evidence",
+      "position": {
+        "bucket": "evidence",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/evidence",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:evidence",
+          "T-002/evidence",
+          "T-002/evidence/01-clone-check"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "01-clone-check.txt",
+          "meta": {},
+          "path": "docs/evidence/T-002/01-clone-check.txt",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "evidence",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/evidence/T-002/01-clone-check.txt"
+        }
+      ],
+      "status": "present",
+      "title": "01-clone-check.txt"
+    },
+    "T-002/evidence/02-pip-install": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/evidence/02-pip-install",
+      "kind": "evidence",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-002/evidence",
+      "position": {
+        "bucket": "evidence",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/evidence",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:evidence",
+          "T-002/evidence",
+          "T-002/evidence/02-pip-install"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "02-pip-install.txt",
+          "meta": {},
+          "path": "docs/evidence/T-002/02-pip-install.txt",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "evidence",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/evidence/T-002/02-pip-install.txt"
+        }
+      ],
+      "status": "present",
+      "title": "02-pip-install.txt"
+    },
+    "T-002/evidence/03-pytest": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/evidence/03-pytest",
+      "kind": "evidence",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-002/evidence",
+      "position": {
+        "bucket": "evidence",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/evidence",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:evidence",
+          "T-002/evidence",
+          "T-002/evidence/03-pytest"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "03-pytest.txt",
+          "meta": {},
+          "path": "docs/evidence/T-002/03-pytest.txt",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "evidence",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/evidence/T-002/03-pytest.txt"
+        }
+      ],
+      "status": "present",
+      "title": "03-pytest.txt"
+    },
+    "T-002/g:acceptance": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-002/A1",
+        "T-002/A2",
+        "T-002/A3",
+        "T-002/A4",
+        "T-002/A5",
+        "T-002/A6"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/g:acceptance",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-002",
+      "position": {
+        "bucket": "acceptance",
+        "label": "验收",
+        "milestone_id": null,
+        "parent_id": "T-002",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:acceptance"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "6 items",
+      "title": "验收"
+    },
+    "T-002/g:decisions": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-002/D1",
+        "T-002/D2",
+        "T-002/D3"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/g:decisions",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-002",
+      "position": {
+        "bucket": "decisions",
+        "label": "决策",
+        "milestone_id": null,
+        "parent_id": "T-002",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:decisions"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 decisions",
+      "title": "决策"
+    },
+    "T-002/g:evidence": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-002/evidence"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/g:evidence",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 5,
+      "parent_id": "T-002",
+      "position": {
+        "bucket": "evidence",
+        "label": "证据",
+        "milestone_id": null,
+        "parent_id": "T-002",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:evidence"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 files",
+      "title": "证据"
+    },
+    "T-002/g:gates": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "GATE-T-002"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/g:gates",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 4,
+      "parent_id": "T-002",
+      "position": {
+        "bucket": "gates",
+        "label": "门禁",
+        "milestone_id": null,
+        "parent_id": "T-002",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:gates"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "1 gates",
+      "title": "门禁"
+    },
+    "T-002/g:modules": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-002/module/src-qt_snapshot_recorder-grid.py",
+        "T-002/module/src-qt_snapshot_recorder-models.py",
+        "T-002/module/tests-fixtures-au_500ms.jsonl",
+        "T-002/module/tests-test_grid.py"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/g:modules",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 6,
+      "parent_id": "T-002",
+      "position": {
+        "bucket": "modules",
+        "label": "模块",
+        "milestone_id": null,
+        "parent_id": "T-002",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:modules"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "4 modules",
+      "title": "模块"
+    },
+    "T-002/g:position": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/g:position",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002",
+      "position": {
+        "bucket": "position",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:position"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "done",
+      "title": "位置：演示模块"
+    },
+    "T-002/g:prs": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PR:ismaelliang/qt-snapshot-recorder#1",
+        "PR:ismaelliang/qt-snapshot-recorder#2",
+        "PR:ismaelliang/qt-snapshot-recorder#5",
+        "REL:ismaelliang/qt-snapshot-recorder@v0.1.0"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/g:prs",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 7,
+      "parent_id": "T-002",
+      "position": {
+        "bucket": "prs",
+        "label": "PR / Release",
+        "milestone_id": null,
+        "parent_id": "T-002",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:prs"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 PR · 1 release",
+      "title": "PR / Release"
+    },
+    "T-002/g:reviews": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "REVIEW-T-002",
+        "REVIEW-T-002-r2"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/g:reviews",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "T-002",
+      "position": {
+        "bucket": "reviews",
+        "label": "评审",
+        "milestone_id": null,
+        "parent_id": "T-002",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:reviews"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "2 reviews",
+      "title": "评审"
+    },
+    "T-002/module/src-qt_snapshot_recorder-grid.py": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/module/src-qt_snapshot_recorder-grid.py",
+      "kind": "module",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "T-002/g:modules",
+      "position": {
+        "bucket": "modules",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:modules",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:modules",
+          "T-002/module/src-qt_snapshot_recorder-grid.py"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "src/qt_snapshot_recorder/grid.py",
+          "meta": {
+            "merge_commit_sha": "d6c758a",
+            "prs": [
+              1
+            ]
+          },
+          "path": "src/qt_snapshot_recorder/grid.py",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "url",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/src/qt_snapshot_recorder/grid.py"
+        }
+      ],
+      "status": "merged",
+      "title": "src/qt_snapshot_recorder/grid.py"
+    },
+    "T-002/module/src-qt_snapshot_recorder-models.py": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/module/src-qt_snapshot_recorder-models.py",
+      "kind": "module",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "T-002/g:modules",
+      "position": {
+        "bucket": "modules",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:modules",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:modules",
+          "T-002/module/src-qt_snapshot_recorder-models.py"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "src/qt_snapshot_recorder/models.py",
+          "meta": {
+            "merge_commit_sha": "d6c758a",
+            "prs": [
+              1
+            ]
+          },
+          "path": "src/qt_snapshot_recorder/models.py",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "url",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/src/qt_snapshot_recorder/models.py"
+        }
+      ],
+      "status": "merged",
+      "title": "src/qt_snapshot_recorder/models.py"
+    },
+    "T-002/module/tests-fixtures-au_500ms.jsonl": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/module/tests-fixtures-au_500ms.jsonl",
+      "kind": "module",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "T-002/g:modules",
+      "position": {
+        "bucket": "modules",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:modules",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:modules",
+          "T-002/module/tests-fixtures-au_500ms.jsonl"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "tests/fixtures/au_500ms.jsonl",
+          "meta": {
+            "merge_commit_sha": "d6c758a",
+            "prs": [
+              1
+            ]
+          },
+          "path": "tests/fixtures/au_500ms.jsonl",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "test",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/tests/fixtures/au_500ms.jsonl"
+        }
+      ],
+      "status": "merged",
+      "title": "tests/fixtures/au_500ms.jsonl"
+    },
+    "T-002/module/tests-test_grid.py": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "T-002/module/tests-test_grid.py",
+      "kind": "module",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "T-002/g:modules",
+      "position": {
+        "bucket": "modules",
+        "label": "演示模块",
+        "milestone_id": null,
+        "parent_id": "T-002/g:modules",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks",
+          "T-002",
+          "T-002/g:modules",
+          "T-002/module/tests-test_grid.py"
+        ]
+      },
+      "provenance": "fact",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "tests/test_grid.py",
+          "meta": {
+            "merge_commit_sha": "d6c758a",
+            "prs": [
+              1
+            ]
+          },
+          "path": "tests/test_grid.py",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "test",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/tests/test_grid.py"
+        }
+      ],
+      "status": "merged",
+      "title": "tests/test_grid.py"
+    },
+    "goal:qt-snapshot-recorder": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "goal:qt-snapshot-recorder/g:knowledge"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "goal:qt-snapshot-recorder",
+      "kind": "goal",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:qt-snapshot-recorder",
+      "position": {
+        "bucket": "goal",
+        "label": "项目定位",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder"
+        ]
+      },
+      "provenance": "doc",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/SPEC.md",
+          "meta": {},
+          "path": "docs/SPEC.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/SPEC.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/process/T-002/G0-requirements.md",
+          "meta": {},
+          "path": "docs/process/T-002/G0-requirements.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/process/T-002/G0-requirements.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/INDEX.md",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/plans/PLAN-001.md",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "defined",
+      "title": "用 KQ.m@SHFE.au 录制 au 主连的 500ms 全字段快照"
+    },
+    "goal:qt-snapshot-recorder/g:knowledge": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "K-001",
+        "K-002",
+        "K-003",
+        "K-004",
+        "K-005",
+        "K-006"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "goal:qt-snapshot-recorder/g:knowledge",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "goal:qt-snapshot-recorder",
+      "position": {
+        "bucket": "knowledge",
+        "label": "知识",
+        "milestone_id": null,
+        "parent_id": "goal:qt-snapshot-recorder",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder",
+          "goal:qt-snapshot-recorder/g:knowledge"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "6 entries",
+      "title": "知识"
+    },
+    "project:qt-snapshot-recorder": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "goal:qt-snapshot-recorder",
+        "project:qt-snapshot-recorder/g:milestones",
+        "project:qt-snapshot-recorder/g:tasks",
+        "project:qt-snapshot-recorder/g:decisions",
+        "project:qt-snapshot-recorder/g:risks",
+        "project:qt-snapshot-recorder/g:platform"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "project:qt-snapshot-recorder",
+      "kind": "project",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": null,
+      "position": {
+        "bucket": "root",
+        "label": "qt-snapshot-recorder",
+        "milestone_id": null,
+        "parent_id": null,
+        "path": [
+          "project:qt-snapshot-recorder"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/SPEC.md",
+          "meta": {},
+          "path": "docs/SPEC.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/SPEC.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/process/T-002/G0-requirements.md",
+          "meta": {},
+          "path": "docs/process/T-002/G0-requirements.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/process/T-002/G0-requirements.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/INDEX.md",
+          "meta": {},
+          "path": "docs/INDEX.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/INDEX.md"
+        },
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "docs/plans/PLAN-001.md",
+          "meta": {},
+          "path": "docs/plans/PLAN-001.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/plans/PLAN-001.md"
+        }
+      ],
+      "status": "active",
+      "title": "qt-snapshot-recorder · 用 KQ.m@SHFE.au 录…"
+    },
+    "project:qt-snapshot-recorder/g:decisions": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "project:qt-snapshot-recorder/g:decisions/T-001"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "project:qt-snapshot-recorder/g:decisions",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 3,
+      "parent_id": "project:qt-snapshot-recorder",
+      "position": {
+        "bucket": "decisions",
+        "label": "待决定",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:decisions"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 pending",
+      "title": "待决定"
+    },
+    "project:qt-snapshot-recorder/g:decisions/T-001": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [
+        {
+          "id": "T-001/D1",
+          "source": "docs/plans/PLAN-001.md",
+          "text": "交易日历 / 节假日数据源"
+        },
+        {
+          "id": "T-001/D2",
+          "source": "docs/plans/PLAN-001.md",
+          "text": "时钟护栏强度"
+        },
+        {
+          "id": "T-001/D3",
+          "source": "docs/plans/PLAN-001.md",
+          "text": "换月验收方式"
+        }
+      ],
+      "children": [],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "project:qt-snapshot-recorder/g:decisions/T-001",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 0,
+      "parent_id": "project:qt-snapshot-recorder/g:decisions",
+      "position": {
+        "bucket": "decisions",
+        "label": "待决定",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder/g:decisions",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:decisions",
+          "project:qt-snapshot-recorder/g:decisions/T-001"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [
+        {
+          "anchor": "",
+          "exists": true,
+          "label": "任务卡",
+          "meta": {},
+          "path": "docs/tasks/T-001-au-recorder.md",
+          "repo": "ismaelliang/qt-snapshot-recorder",
+          "sha": null,
+          "type": "doc",
+          "url": "https://github.com/ismaelliang/qt-snapshot-recorder/blob/develop/docs/tasks/T-001-au-recorder.md"
+        }
+      ],
+      "status": "pending",
+      "title": "T-001 · 3 项待决定"
+    },
+    "project:qt-snapshot-recorder/g:milestones": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-001/M1",
+        "T-001/M2",
+        "T-001/M3"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "project:qt-snapshot-recorder/g:milestones",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 1,
+      "parent_id": "project:qt-snapshot-recorder",
+      "position": {
+        "bucket": "milestones",
+        "label": "里程碑",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:milestones"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "3 items",
+      "title": "里程碑"
+    },
+    "project:qt-snapshot-recorder/g:platform": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "PR:ismaelliang/qt-snapshot-recorder#8"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "project:qt-snapshot-recorder/g:platform",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 5,
+      "parent_id": "project:qt-snapshot-recorder",
+      "position": {
+        "bucket": "platform",
+        "label": "平台",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:platform"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "merged:4 open:0 release:v0.1.0",
+      "title": "平台概览"
+    },
+    "project:qt-snapshot-recorder/g:risks": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "R-001",
+        "R-002",
+        "R-003",
+        "R-004",
+        "R-005",
+        "R-006",
+        "R-007",
+        "R-008"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "project:qt-snapshot-recorder/g:risks",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 4,
+      "parent_id": "project:qt-snapshot-recorder",
+      "position": {
+        "bucket": "risks",
+        "label": "风险",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:risks"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "8 risks",
+      "title": "风险"
+    },
+    "project:qt-snapshot-recorder/g:tasks": {
+      "as_of": "2026-12-15T17:00:00+08:00",
+      "blockers": [],
+      "children": [
+        "T-001",
+        "T-002"
+      ],
+      "conflicts": [],
+      "depends_on": [],
+      "head": "develop@5f083ba",
+      "id": "project:qt-snapshot-recorder/g:tasks",
+      "kind": "group",
+      "lifecycle": null,
+      "missing": [],
+      "order": 2,
+      "parent_id": "project:qt-snapshot-recorder",
+      "position": {
+        "bucket": "tasks",
+        "label": "任务",
+        "milestone_id": null,
+        "parent_id": "project:qt-snapshot-recorder",
+        "path": [
+          "project:qt-snapshot-recorder",
+          "project:qt-snapshot-recorder/g:tasks"
+        ]
+      },
+      "provenance": "derived",
+      "sources": [],
+      "status": "2 items",
+      "title": "任务"
+    }
+  },
+  "project": {
+    "as_of": "2026-12-15T17:00:00+08:00",
+    "default_branch": "develop",
+    "head": "develop@5f083ba",
+    "kind": "product",
+    "local_dir": "tests/fixtures/view/qt_repo",
+    "name": "qt-snapshot-recorder",
+    "release_branch": "main",
+    "repo": "ismaelliang/qt-snapshot-recorder",
+    "team_repo": "ismaelliang/agent-team-os"
+  },
+  "root_id": "project:qt-snapshot-recorder",
+  "schema_version": "view.v1"
+}

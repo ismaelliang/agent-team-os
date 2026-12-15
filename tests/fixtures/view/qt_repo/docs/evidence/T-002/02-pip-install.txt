@@ -1,0 +1,5 @@
+# 02 pip install — T-002 gate
+# date: 2026-12-14
+# gatekeeper
+$ python -m pip install -e .[test]
+exit 0
