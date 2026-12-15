@@ -1,7 +1,7 @@
 qt-snapshot-recorder · 项目状态视图 · as_of 2026-12-15T17:00:00+08:00 · develop@5f083ba
 定位：用 KQ.m@SHFE.au 录制 au 主连的 500ms 全字段快照
 ⏳ T-001 · au 500ms 快照录制器 · planning (doc:planning) · 待定 3 项
-✅ T-002 · 走通 agent 工作流：最小可验证模块 · done (released:v0.1.0) · ⚠️（以平台为准）
+✅ T-002 · 走通 agent 工作流：最小可验证模块 · done (released:v0.1.0) · ⚠️ ready→done（以平台为准）
 待决定：T-001/D1, T-001/D2, T-001/D3（3 项） · 位置：T-001 主交付 → PLAN-001 · T-002 演示模块
 门禁/评审：✅ GATE-T-002 pass · 🛑 REVIEW-T-002 blocked → ⚠️ REVIEW-T-002-r2 pass-with-issues
 平台概览：merged:4 open:0 release:v0.1.0

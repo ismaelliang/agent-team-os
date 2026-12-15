@@ -5,9 +5,9 @@ Pure functions for Markmap Markdown, 10-line text/delta, canonical JSON,
 optional title-polish validation, offline HTML invocation (markmap-cli) and
 runtime output path/prune helpers.
 
-No network, no LLM, and no environment reads at import time. The only env read
-is MARKMAP_BIN inside discover_markmap_command(), called explicitly by
-render_html().
+No network, no LLM, and no environment reads at import time. Runtime env reads:
+MARKMAP_BIN inside discover_markmap_command(), and secret env values inside
+_redact_secrets() only when redacting markmap stderr/stdout on failure.
 """
 from __future__ import annotations
 
@@ -36,21 +36,22 @@ DEFAULT_DEPTH = 2
 DEFAULT_FANOUT = 10
 DEFAULT_KEEP = 20
 
-# PLAN §1.3 uses 🔨/⛔; the S2 task card explicitly fixes this mapping.
+# PLAN §1.3 生命周期图标；delta 变化行单独使用 🔄。
 LIFECYCLE_ICONS = {
     "planning": "⏳",
     "ready": "🧭",
-    "doing": "🔄",
+    "doing": "🔨",
     "review": "👀",
     "gate": "🚦",
     "done": "✅",
-    "blocked": "🛑",
+    "blocked": "⛔",
     "unknown": "❓",
 }
 
 CONFLICT_MARK = "⚠️"
 MISSING_MARK = "❓"
 PLATFORM_NOTE = "（以平台为准）"
+_VIEW_PATHS_PREFIX = "完整 HTML/JSON："
 
 STATUS_ICONS = {
     "pending": "⏳",
@@ -288,6 +289,26 @@ def _conflict_inline(conflict: Any) -> str:
     return f"{field}: {doc_v}→{plat_v}{PLATFORM_NOTE}"
 
 
+def _compact_conflict_values(conflicts: Any) -> str:
+    """Compact `doc→platform` pairs for plain-text lines (N4)."""
+    pairs: list[str] = []
+    for conflict in conflicts or []:
+        if not isinstance(conflict, dict):
+            continue
+        doc_v = _plain(conflict.get("doc_value"), fallback="?")
+        plat_v = _plain(conflict.get("platform_value"), fallback="?")
+        pairs.append(f"{doc_v}→{plat_v}")
+    return "；".join(pairs)
+
+
+def _conflict_marker(conflicts: Any, *, compact: bool) -> str:
+    if compact:
+        pairs = _compact_conflict_values(conflicts)
+        if pairs:
+            return f"{CONFLICT_MARK} {pairs}{PLATFORM_NOTE}"
+    return f"{CONFLICT_MARK}{PLATFORM_NOTE}"
+
+
 def _node_missing_tokens(node: dict[str, Any]) -> list[str]:
     out = []
     for token in node.get("missing") or []:
@@ -437,8 +458,11 @@ def render_markmap(
         raise ValueError(f"unknown node_id: {node_id}")
 
     lines: list[str] = []
+    visiting: set[str] = set()
 
     def visit(nid: str, rel_depth: int) -> None:
+        if nid in visiting:
+            raise ValueError(f"cycle detected in view children at node: {nid}")
         node = nodes[nid]
         if not isinstance(node, dict):
             raise ValueError(f"node {nid} must be an object")
@@ -460,8 +484,12 @@ def render_markmap(
             shown = children
         else:
             shown = children[: max(fanout - 1, 0)]
-        for child in shown:
-            visit(child, rel_depth + 1)
+        visiting.add(nid)
+        try:
+            for child in shown:
+                visit(child, rel_depth + 1)
+        finally:
+            visiting.discard(nid)
         if total > fanout:
             remaining = total - len(shown)
             overflow = (
@@ -525,23 +553,31 @@ def _bucket_of(node: dict[str, Any]) -> str:
 
 
 def _task_line(node: dict[str, Any]) -> str:
-    parts = (
+    base = (
         f"{node_icon(node)} {_plain(node.get('id'), fallback='?')} · "
         f"{_plain(node.get('title'), limit=TITLE_MAX, fallback='?')} · "
         f"{_node_state_text(node)}"
     )
-    extras: list[str] = []
-    if node.get("conflicts"):
-        extras.append(f"{CONFLICT_MARK}{PLATFORM_NOTE}")
-    missing = _node_missing_tokens(node)
-    if missing:
-        extras.append(f"{MISSING_MARK} missing: " + ", ".join(missing))
-    blockers = _blocker_ids(node)
-    if blockers:
-        extras.append(f"待定 {len(blockers)} 项")
-    if extras:
-        parts += " · " + " · ".join(extras)
-    return _clip_line(parts)
+    conflicts = node.get("conflicts") or []
+
+    def assemble(compact_conflict: bool) -> str:
+        extras: list[str] = []
+        if conflicts:
+            extras.append(_conflict_marker(conflicts, compact=compact_conflict))
+        missing = _node_missing_tokens(node)
+        if missing:
+            extras.append(f"{MISSING_MARK} missing: " + ", ".join(missing))
+        blockers = _blocker_ids(node)
+        if blockers:
+            extras.append(f"待定 {len(blockers)} 项")
+        if extras:
+            return base + " · " + " · ".join(extras)
+        return base
+
+    line = assemble(True)
+    if conflicts and len(line) > TEXT_LINE_WIDTH:
+        line = assemble(False)
+    return _clip_line(line)
 
 
 def _goal_line(view: dict[str, Any]) -> str:
@@ -703,14 +739,29 @@ def _drill_line(view: dict[str, Any], target: str) -> str:
     )
 
 
-def _viewhint_line(view: dict[str, Any]) -> str:
+def _viewhint_line(view: dict[str, Any], paths: dict[str, Any] | None = None) -> str:
+    if paths is not None:
+        if not isinstance(paths, dict):
+            raise ValueError("paths must be a dict")
+        parts: list[str] = []
+        for key in ("html", "json"):
+            val = paths.get(key)
+            if isinstance(val, (str, os.PathLike)) and str(val).strip():
+                parts.append(f"{key}={_plain(str(val))}")
+        if parts:
+            # 完整路径优先展示；行宽允许超 100（PLAN §4.7 路径可略长），不截断。
+            return _VIEW_PATHS_PREFIX + " · ".join(parts)
     project = _plain((view.get("project") or {}).get("name"), fallback="?")
     return _clip_line(
         f"Markmap/HTML：python scripts/project_view.py --project {project} --format html"
     )
 
 
-def _root_text_body(view: dict[str, Any], body_budget: int) -> list[str]:
+def _root_text_body(
+    view: dict[str, Any],
+    body_budget: int,
+    paths: dict[str, Any] | None = None,
+) -> list[str]:
     if body_budget <= 0:
         return []
     tasks = _task_nodes(view)
@@ -731,7 +782,7 @@ def _root_text_body(view: dict[str, Any], body_budget: int) -> list[str]:
             ),
             "drop": 40,
         },
-        {"key": "viewhint", "line": _viewhint_line(view), "drop": 10},
+        {"key": "viewhint", "line": _viewhint_line(view, paths), "drop": 10},
     ]
     work = [f for f in fixed if f["line"]]
     desired_tasks = min(len(task_lines), 5)
@@ -764,27 +815,38 @@ def _root_text_body(view: dict[str, Any], body_budget: int) -> list[str]:
     for key in ("decpos", "gates", "platform", "risks", "drill", "viewhint"):
         if key in work_by_key:
             lines.append(work_by_key[key])
-    return [_clip_line(x) for x in lines[:body_budget]]
+    return [
+        x if x.startswith(_VIEW_PATHS_PREFIX) else _clip_line(x)
+        for x in lines[:body_budget]
+    ]
 
 
 def _node_summary_line(node: dict[str, Any], *, include_deps: bool = False) -> str:
-    line = (
+    base = (
         f"{node_icon(node)} {_plain(node.get('id'), fallback='?')} · "
         f"{_plain(node.get('title'), limit=TITLE_MAX, fallback='?')} · "
         f"{_node_state_text(node)}"
     )
-    extras: list[str] = []
-    if node.get("conflicts"):
-        extras.append(f"{CONFLICT_MARK}{PLATFORM_NOTE}")
-    missing = _node_missing_tokens(node)
-    if missing:
-        extras.append(f"{MISSING_MARK} missing: " + ", ".join(missing))
-    if include_deps:
-        deps = _dep_ids(node)
-        if deps:
-            extras.append("依赖：" + ", ".join(deps))
-    if extras:
-        line += " · " + " · ".join(extras)
+    conflicts = node.get("conflicts") or []
+
+    def assemble(compact_conflict: bool) -> str:
+        extras: list[str] = []
+        if conflicts:
+            extras.append(_conflict_marker(conflicts, compact=compact_conflict))
+        missing = _node_missing_tokens(node)
+        if missing:
+            extras.append(f"{MISSING_MARK} missing: " + ", ".join(missing))
+        if include_deps:
+            deps = _dep_ids(node)
+            if deps:
+                extras.append("依赖：" + ", ".join(deps))
+        if extras:
+            return base + " · " + " · ".join(extras)
+        return base
+
+    line = assemble(True)
+    if conflicts and len(line) > TEXT_LINE_WIDTH:
+        line = assemble(False)
     return _clip_line(line)
 
 
@@ -1173,10 +1235,17 @@ def render_text(
     node_id: str | None = None,
     since: dict[str, Any] | str | Path | None = None,
     max_lines: int = 10,
+    paths: dict[str, Any] | None = None,
 ) -> str:
-    """Render the <= max_lines plain-text summary or a node drilldown."""
+    """Render the <= max_lines plain-text summary or a node drilldown.
+
+    Optional `paths` (e.g. {"html": ..., "json": ...}) replaces the root view
+    hint command with the generated artifact paths when provided.
+    """
     _validate_view_basic(view)
     _validate_max_lines(max_lines)
+    if paths is not None and not isinstance(paths, dict):
+        raise ValueError("paths must be a dict")
     nodes = view["nodes"]
     if node_id is not None and (not isinstance(node_id, str) or node_id not in nodes):
         raise ValueError(f"unknown node_id: {node_id}")
@@ -1205,12 +1274,15 @@ def render_text(
     if body_budget <= 0:
         body: list[str] = []
     elif node_id is None or node_id == view["root_id"]:
-        body = _root_text_body(view, body_budget)
+        body = _root_text_body(view, body_budget, paths)
     else:
         body = _node_drill_body(view, node_id, body_budget)
 
     lines = [header] + delta_used + body
-    lines = [_clip_line(x) for x in lines[:max_lines]]
+    lines = [
+        x if x.startswith(_VIEW_PATHS_PREFIX) else _clip_line(x)
+        for x in lines[:max_lines]
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -1336,6 +1408,43 @@ def discover_markmap_command(
     return ["npx", "--no-install", "markmap"]
 
 
+_SECRET_ENV_KEY_RE = re.compile(
+    r"(?:TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_KEY|PRIVATE_KEY)", re.I
+)
+_SECRET_TOKEN_PATTERNS = (
+    re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{10,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{10,}\b"),
+    re.compile(r"\bsk-[A-Za-z0-9_-]{8,}\b"),
+)
+_SECRET_ASSIGNMENT_RE = re.compile(
+    r"(?i)\b([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|API_KEY|CREDENTIAL)[A-Z0-9_]*)"
+    r"\s*=\s*\S+"
+)
+
+
+def _redact_secrets(text: Any) -> str:
+    """Redact common credential shapes and sensitive env values (S3/A11)."""
+    if not isinstance(text, str) or not text:
+        return ""
+    out = text
+    try:
+        env_items = list(os.environ.items())
+    except Exception:
+        env_items = []
+    # 先按长度降序替换敏感 env 值，避免短值先破坏长值。
+    for key, value in sorted(
+        env_items, key=lambda kv: len(kv[1] or ""), reverse=True
+    ):
+        if not isinstance(key, str) or not isinstance(value, str):
+            continue
+        if len(value) >= 4 and _SECRET_ENV_KEY_RE.search(key):
+            out = out.replace(value, "[REDACTED]")
+    for pat in _SECRET_TOKEN_PATTERNS:
+        out = pat.sub("[REDACTED]", out)
+    out = _SECRET_ASSIGNMENT_RE.sub("[REDACTED]", out)
+    return out
+
+
 def validate_offline_html(html: str) -> list[str]:
     """Return issues for external http(s)/protocol-relative script/link refs."""
     issues: list[str] = []
@@ -1347,7 +1456,7 @@ def validate_offline_html(html: str) -> list[str]:
         attrs = m.group(2) or ""
         attr_name = "src" if tag == "script" else "href"
         am = re.search(
-            rf"\b{attr_name}\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))",
+            rf"(?<![\w-]){attr_name}\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))",
             attrs,
             re.I,
         )
@@ -1413,7 +1522,8 @@ def render_html(
 
     runner(cmd) -> CompletedProcess-like (.returncode/.stdout/.stderr) may be
     injected for tests. On any failure RenderError is raised, the .md file is
-    kept, temporary files are removed and no broken .html is produced.
+    kept, temporary files and any stale same-stamp .html are removed, and no
+    broken .html is produced. The returned `command` points at the final html.
     """
     _validate_view_basic(view)
     meta = view.get("meta") if isinstance(view.get("meta"), dict) else {}
@@ -1432,35 +1542,37 @@ def render_html(
     md_path = paths["md"]
     html_path = paths["html"]
 
-    markdown = render_markmap(
-        view, depth=depth, fanout=fanout, node_id=node_id
-    )
-    md_path.write_text(markdown, encoding="utf-8")
-
-    cmd_base = discover_markmap_command(markmap_bin)
-    fd, tmp_name = tempfile.mkstemp(
-        prefix=f".{proj}-{stamp}.", suffix=".html.tmp", dir=str(out)
-    )
-    os.close(fd)
-    tmp_path = Path(tmp_name)
-    cmd = cmd_base + [
-        str(md_path),
-        "-o",
-        str(tmp_path),
-        "--no-open",
-        "--offline",
-    ]
-    run_fn = runner if runner is not None else _default_runner
+    tmp_path: Path | None = None
+    cmd_base: list[str] = []
     try:
+        markdown = render_markmap(
+            view, depth=depth, fanout=fanout, node_id=node_id
+        )
+        md_path.write_text(markdown, encoding="utf-8")
+
+        cmd_base = discover_markmap_command(markmap_bin)
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f".{proj}-{stamp}.", suffix=".html.tmp", dir=str(out)
+        )
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        cmd = cmd_base + [
+            str(md_path),
+            "-o",
+            str(tmp_path),
+            "--no-open",
+            "--offline",
+        ]
+        run_fn = runner if runner is not None else _default_runner
         try:
             result = run_fn(cmd)
         except FileNotFoundError as exc:
             raise RenderError(
-                f"markmap executable not found ({cmd_base[0]}): {exc}. {MARKMAP_INSTALL_HINT}"
+                f"markmap executable not found ({cmd_base[0]}): {_redact_secrets(str(exc))}. {MARKMAP_INSTALL_HINT}"
             ) from exc
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise RenderError(
-                f"markmap invocation failed: {exc}. {MARKMAP_INSTALL_HINT}"
+                f"markmap invocation failed: {_redact_secrets(str(exc))}. {MARKMAP_INSTALL_HINT}"
             ) from exc
         rc = getattr(result, "returncode", None)
         if rc is None:
@@ -1468,8 +1580,12 @@ def render_html(
                 f"markmap runner returned invalid result (missing returncode). {MARKMAP_INSTALL_HINT}"
             )
         if rc != 0:
-            stderr = _plain(getattr(result, "stderr", "") or "", limit=400)
-            stdout = _plain(getattr(result, "stdout", "") or "", limit=400)
+            stderr = _plain(
+                _redact_secrets(getattr(result, "stderr", "") or ""), limit=400
+            )
+            stdout = _plain(
+                _redact_secrets(getattr(result, "stdout", "") or ""), limit=400
+            )
             detail = stderr or stdout
             msg = f"markmap failed with exit code {rc}"
             if detail:
@@ -1483,7 +1599,7 @@ def render_html(
             html_text = tmp_path.read_text(encoding="utf-8")
         except OSError as exc:
             raise RenderError(
-                f"cannot read markmap HTML output: {exc}. {MARKMAP_INSTALL_HINT}"
+                f"cannot read markmap HTML output: {_redact_secrets(str(exc))}. {MARKMAP_INSTALL_HINT}"
             ) from exc
         if not html_text.strip():
             raise RenderError(
@@ -1504,13 +1620,27 @@ def render_html(
         final_html = _inject_html_meta(html_text, view, proj, stamp)
         tmp_path.write_text(final_html, encoding="utf-8")
         os.replace(tmp_path, html_path)
+    except BaseException:
+        if html_path.exists():
+            try:
+                html_path.unlink()
+            except OSError:
+                pass
+        raise
     finally:
-        if tmp_path.exists():
+        if tmp_path is not None and tmp_path.exists():
             try:
                 tmp_path.unlink()
             except OSError:
                 pass
 
+    final_cmd = cmd_base + [
+        str(md_path),
+        "-o",
+        str(html_path),
+        "--no-open",
+        "--offline",
+    ]
     return {
         "project": proj,
         "stamp": stamp,
@@ -1518,7 +1648,7 @@ def render_html(
         "head": _plain(meta.get("head"), fallback=""),
         "md": str(md_path),
         "html": str(html_path),
-        "command": cmd,
+        "command": final_cmd,
     }
 
 
@@ -1527,15 +1657,11 @@ def render_html(
 # ---------------------------------------------------------------------------
 
 
-def _view_corpus(view: dict[str, Any]) -> str:
-    try:
-        return view_model.serialize_view_model(view)
-    except Exception:
-        return json.dumps(view, ensure_ascii=False, sort_keys=True)
-
-
 _ID_TOKEN_RE = re.compile(
-    r"(?<![A-Za-z0-9_])[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+(?:/[A-Za-z0-9]+)*(?![A-Za-z0-9_])"
+    r"(?<![A-Za-z0-9_/-])"
+    r"(?=[A-Za-z0-9/-]*\d)"
+    r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*"
+    r"(?![A-Za-z0-9_])"
 )
 _SHORT_ID_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]\d+[a-z]?(?![A-Za-z0-9_])")
 _HEX_RE = re.compile(r"(?<![A-Za-z0-9_])[0-9a-f]{7,40}(?![A-Za-z0-9_])")
@@ -1544,6 +1670,54 @@ _NUMBER_RE = re.compile(r"\d+")
 _MD_LINK_RE = re.compile(r"\[[^\]]*\]\([^)]*\)")
 _URL_RE = re.compile(r"https?://|www\.", re.I)
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
+_STATUS_WORD_LOWER = {w.lower(): w for w in STATUS_WORDS}
+
+
+def _looks_like_sha_token(token: str) -> bool:
+    # 7 位纯十六进制字母（如 acceded）多为普通英文词；SHA 至少含数字或 >=8 位。
+    return any(ch.isdigit() for ch in token) or len(token) >= 8
+
+
+def _status_words_in(text: str) -> set[str]:
+    lowered = text.lower()
+    found: set[str] = set()
+    for word in _STATUS_WORD_LOWER:
+        pat = rf"(?<![a-z0-9_-]){re.escape(word)}(?![a-z0-9_-])"
+        if re.search(pat, lowered):
+            found.add(word)
+    return found
+
+
+def _polish_tokens(text: str) -> dict[str, set[str]]:
+    """Extract exact token sets (numbers/IDs/SHA/PR/status) from text."""
+    return {
+        "numbers": set(_NUMBER_RE.findall(text)),
+        "ids": set(_ID_TOKEN_RE.findall(text)) | set(_SHORT_ID_RE.findall(text)),
+        "shas": {t for t in _HEX_RE.findall(text) if _looks_like_sha_token(t)},
+        "prs": set(_PR_NUM_RE.findall(text)),
+        "status_words": _status_words_in(text),
+    }
+
+
+def _node_polish_corpus(
+    node: Any, pid: str, excerpts: dict[str, list[str]] | None
+) -> str:
+    """Per-node polish corpus: current_title + that node's source_excerpts only."""
+    parts: list[str] = []
+    if isinstance(node, dict):
+        title = node.get("title")
+        if not isinstance(title, str):
+            title = node.get("current_title")
+        if isinstance(title, str):
+            parts.append(title)
+        own_excerpts = node.get("source_excerpts")
+        if isinstance(own_excerpts, list):
+            parts.extend(x for x in own_excerpts if isinstance(x, str))
+    if isinstance(excerpts, dict):
+        extra = excerpts.get(pid)
+        if isinstance(extra, list):
+            parts.extend(x for x in extra if isinstance(x, str))
+    return "\n".join(parts)
 
 
 def _source_refs_for_node(node: dict[str, Any]) -> list[str]:
@@ -1558,21 +1732,31 @@ def _source_refs_for_node(node: dict[str, Any]) -> list[str]:
     return refs
 
 
-def validate_polish(view: Any, proposals: Any) -> list[str]:
+def validate_polish(
+    view: Any,
+    proposals: Any,
+    excerpts: dict[str, list[str]] | None = None,
+) -> list[str]:
     """Return error messages for LLM title polish proposals (empty == valid).
 
     Rules (PLAN §3.8): exact ID set (no missing/extra/duplicate), only id+title
     keys, title non-empty single-line <= 40 chars, no Markdown links/HTML/URLs,
-    and no numeric/ID/SHA/PR/status tokens absent from the original view.
+    and no numeric/ID/SHA/PR/status tokens absent from that node's corpus
+    (`current_title` + its `source_excerpts`, optionally passed via `excerpts`).
     """
     errors: list[str] = []
     if not isinstance(view, dict) or not isinstance(view.get("nodes"), dict):
         return ["view must be a dict with nodes"]
     if not isinstance(proposals, list):
         return ["proposals must be a list of {id, title} objects"]
+    if excerpts is not None and not isinstance(excerpts, dict):
+        errors.append("excerpts must be a dict mapping node id to list of strings")
+        excerpts = None
+    if isinstance(excerpts, dict):
+        for eid, vals in excerpts.items():
+            if not isinstance(vals, list) or not all(isinstance(x, str) for x in vals):
+                errors.append(f"excerpts[{eid}]: must be a list of strings")
 
-    corpus = _view_corpus(view)
-    corpus_lower = corpus.lower()
     nodes = view["nodes"]
     proposed: dict[str, str] = {}
     for idx, item in enumerate(proposals):
@@ -1620,34 +1804,31 @@ def validate_polish(view: Any, proposals: Any) -> list[str]:
                 errors.append(f"duplicate proposal id: {pid}")
             elif isinstance(title, str):
                 proposed[pid] = title
-                # 词元引用校验：数字 / 代号 / SHA / PR 号 / 状态词 必须原 view 已出现。
-                for num in _NUMBER_RE.findall(title):
-                    if num not in corpus:
-                        errors.append(f"{pid}: title introduces number not in view: {num}")
-                id_tokens = set(_ID_TOKEN_RE.findall(title)) | set(
-                    _SHORT_ID_RE.findall(title)
-                )
-                for tok in sorted(id_tokens):
-                    if tok not in corpus:
-                        errors.append(
-                            f"{pid}: title introduces ID/code not in view: {tok}"
-                        )
-                for sha in _HEX_RE.findall(title):
-                    if sha not in corpus:
-                        errors.append(
-                            f"{pid}: title introduces SHA not in view: {sha}"
-                        )
-                for pr in _PR_NUM_RE.findall(title):
-                    if pr not in corpus:
-                        errors.append(
-                            f"{pid}: title introduces PR number not in view: {pr}"
-                        )
-                for word in STATUS_WORDS:
-                    pat = rf"(?<![A-Za-z0-9_-]){re.escape(word)}(?![A-Za-z0-9_-])"
-                    if re.search(pat, title, re.I) and word.lower() not in corpus_lower:
-                        errors.append(
-                            f"{pid}: title introduces status word not in view: {word}"
-                        )
+                # 按节点语料做精确 token 集合比对（不跨节点、不做子串匹配）。
+                corpus = _node_polish_corpus(nodes.get(pid), pid, excerpts)
+                corpus_tokens = _polish_tokens(corpus)
+                title_tokens = _polish_tokens(title)
+                for num in sorted(title_tokens["numbers"] - corpus_tokens["numbers"]):
+                    errors.append(f"{pid}: title introduces number not in view: {num}")
+                for tok in sorted(title_tokens["ids"] - corpus_tokens["ids"]):
+                    errors.append(
+                        f"{pid}: title introduces ID/code not in view: {tok}"
+                    )
+                for sha in sorted(title_tokens["shas"] - corpus_tokens["shas"]):
+                    errors.append(
+                        f"{pid}: title introduces SHA not in view: {sha}"
+                    )
+                for pr in sorted(title_tokens["prs"] - corpus_tokens["prs"]):
+                    errors.append(
+                        f"{pid}: title introduces PR number not in view: {pr}"
+                    )
+                for word in sorted(
+                    title_tokens["status_words"] - corpus_tokens["status_words"]
+                ):
+                    errors.append(
+                        f"{pid}: title introduces status word not in view: "
+                        f"{_STATUS_WORD_LOWER.get(word, word)}"
+                    )
     view_ids = set(nodes.keys())
     missing_ids = sorted(view_ids - set(proposed))
     extra_ids = sorted(set(proposed) - view_ids)
@@ -1658,9 +1839,13 @@ def validate_polish(view: Any, proposals: Any) -> list[str]:
     return errors
 
 
-def apply_title_polish(view: Any, proposals: Any) -> dict[str, Any]:
+def apply_title_polish(
+    view: Any,
+    proposals: Any,
+    excerpts: dict[str, list[str]] | None = None,
+) -> dict[str, Any]:
     """Validate and apply title-only polish on a deep copy; fail loud otherwise."""
-    errors = validate_polish(view, proposals)
+    errors = validate_polish(view, proposals, excerpts=excerpts)
     if errors:
         raise PolishError("polish validation failed: " + "; ".join(errors))
     result = copy.deepcopy(view)

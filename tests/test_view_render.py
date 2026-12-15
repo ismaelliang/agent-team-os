@@ -139,17 +139,19 @@ def write_stub_script(tmp_path: Path, name: str, body: str) -> Path:
 
 
 def test_icons_mapping_and_helpers():
-    assert vr.LIFECYCLE_ICONS == {
+    # 显式期望表来自 PLAN §1.3（不取模块常量自证）。
+    expected_lifecycle_icons = {
         "planning": "⏳",
         "ready": "🧭",
-        "doing": "🔄",
+        "doing": "🔨",
         "review": "👀",
         "gate": "🚦",
         "done": "✅",
-        "blocked": "🛑",
+        "blocked": "⛔",
         "unknown": "❓",
     }
-    for lc, icon in vr.LIFECYCLE_ICONS.items():
+    assert vr.LIFECYCLE_ICONS == expected_lifecycle_icons
+    for lc, icon in expected_lifecycle_icons.items():
         assert vr.lifecycle_icon(lc) == icon
     assert vr.lifecycle_icon(None) == "❓"
     assert vr.lifecycle_icon("nonsense") == "❓"
@@ -222,7 +224,7 @@ def test_markmap_fanout_overflow_each_level():
         rows = parse_markmap(md)
         counts = fanout_counts(rows)
         assert max(counts) <= fanout
-        # 12 children with fanout limit: 11 shown/overflow for 12 total ...
+        # 每层最多 fanout 行：fanout-1 个子项 + 1 个溢出节点。
         overflows = [c for _, c in rows if c.startswith("… +")]
         assert overflows, "expected overflow rows"
         for line in overflows:
@@ -385,6 +387,38 @@ def test_text_node_drilldown_bounded():
         assert any(sid in line for line in pb)
 
 
+def test_render_text_paths_replaces_viewhint_within_line_cap():
+    qt = load_view("qt")
+    html_path = "runs/views/qt-snapshot-recorder-20261215-170000.html"
+    json_path = "runs/views/qt-snapshot-recorder-20261215-170000.view.json"
+    text = vr.render_text(qt, paths={"html": html_path, "json": json_path})
+    lines = text.splitlines()
+    assert len(lines) <= 10
+    hint = [line for line in lines if html_path in line]
+    assert len(hint) == 1
+    assert json_path in hint[0]
+    assert "html=" in hint[0] and "json=" in hint[0]
+    assert not any("--format html" in line for line in lines)
+
+    only_html = vr.render_text(qt, paths={"html": html_path}).splitlines()
+    assert len(only_html) <= 10
+    assert any(html_path in line and "json=" not in line for line in only_html)
+
+    # 完整路径即使超过 100 字符也不截断；总行数仍受 max_lines 约束。
+    long_html = "runs/views/" + "x" * 110 + ".html"
+    long_lines = vr.render_text(qt, paths={"html": long_html}).splitlines()
+    assert len(long_lines) <= 10
+    assert long_html in "\n".join(long_lines)
+
+    # Empty/blank paths fall back to the command hint.
+    fallback = vr.render_text(qt, paths={}).splitlines()
+    assert any("--format html" in line for line in fallback)
+    blank = vr.render_text(qt, paths={"html": "  "}).splitlines()
+    assert any("--format html" in line for line in blank)
+    with pytest.raises(ValueError):
+        vr.render_text(qt, paths=["not", "a", "dict"])  # type: ignore[arg-type]
+
+
 def test_icons_in_rendered_output():
     qt = load_view("qt")
     md = vr.render_markmap(qt, depth="all")
@@ -413,7 +447,7 @@ def test_icons_in_rendered_output():
         "p",
     )
     out = vr.render_markmap(synthetic)
-    assert "🛑 t · Task · blocked" in out
+    assert "⛔ t · Task · blocked" in out
     assert "❓ missing: gate" in out
 
 
@@ -514,6 +548,8 @@ def test_render_html_stub_success_meta_and_offline(tmp_path):
     assert cmd[cmd.index("-o") + 1].endswith(".html.tmp")
     assert "--no-open" in cmd and "--offline" in cmd
     assert "-y" not in cmd
+    # N5: 返回的 command 指向最终 html 路径，而非已删除的临时文件。
+    assert result["command"][result["command"].index("-o") + 1] == str(html_path)
     # Temporary output is moved, not left behind.
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
         ["qt-snapshot-recorder-20261215-170000.md", "qt-snapshot-recorder-20261215-170000.html"]
@@ -582,10 +618,6 @@ def test_render_html_failures_keep_md_and_no_bad_html(tmp_path, case):
             '<html><head><link rel="stylesheet" href="https://cdn.example.com/a.css">'
             '</head><body></body></html>'
         )
-    elif case == "external-script":
-        kwargs["runner"] = html_runner(
-            '<html><head><script src="http://cdn.example.com/a.js"></script></head></html>'
-        )
     elif case == "no-output":
         kwargs["runner"] = lambda cmd: stub_result(0)
     elif case == "not-html":
@@ -611,6 +643,27 @@ def test_render_html_failures_keep_md_and_no_bad_html(tmp_path, case):
     assert expected_fragment in str(exc.value)
     assert md_name in {p.name for p in out_dir.iterdir()}
     assert not (out_dir / html_name).exists()
+    assert not any(p.name.endswith(".tmp") for p in out_dir.iterdir())
+
+
+def test_render_html_failure_removes_stale_html(tmp_path):
+    qt = load_view("qt")
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    stamp = "20261215-170008"
+    stale_html = out_dir / f"qt-snapshot-recorder-{stamp}.html"
+    stale_html.write_text("<html>stale</html>", encoding="utf-8")
+    with pytest.raises(vr.RenderError):
+        vr.render_html(
+            qt,
+            out_dir,
+            project="qt-snapshot-recorder",
+            stamp=stamp,
+            markmap_bin="stub",
+            runner=lambda cmd: stub_result(4, "", "render failed"),
+        )
+    assert not stale_html.exists()
+    assert (out_dir / f"qt-snapshot-recorder-{stamp}.md").exists()
     assert not any(p.name.endswith(".tmp") for p in out_dir.iterdir())
 
 
@@ -649,6 +702,14 @@ def test_validate_offline_html_direct():
     assert vr.validate_offline_html("") == ["empty HTML"]
     # Inline script/style is fine.
     assert vr.validate_offline_html("<html><script>var a=1;</script></html>") == []
+    # N3: 属性名前缀边界避免误匹配 data-src / data-href。
+    assert (
+        vr.validate_offline_html(
+            '<html><script data-src="https://x.test/a.js"></script>'
+            '<link data-href="https://x.test/a.css" rel="x"></html>'
+        )
+        == []
+    )
 
 
 def test_markmap_discovery_order(monkeypatch):
@@ -956,6 +1017,39 @@ def test_no_secret_leak_in_outputs(monkeypatch, tmp_path):
     assert not re.search(r"<link[^>]+href=\"https?://", html, re.I)
 
 
+def test_render_html_failure_stderr_redacts_secrets(monkeypatch, tmp_path):
+    for idx, value in enumerate(SECRET_CANARIES[:-1]):
+        key = value.split("=", 1)[0] if "=" in value else f"CANARY_{idx}"
+        monkeypatch.setenv(key, value.split("=", 1)[-1] if "=" in value else value)
+    monkeypatch.setenv("GITHUB_TOKEN", SECRET_CANARIES[0])
+    monkeypatch.setenv("LARK_APP_SECRET", "secret-canary-value")
+
+    qt = load_view("qt")
+    leaked_stderr = (
+        "auth failed: "
+        + " ".join(SECRET_CANARIES)
+        + " LARK_APP_SECRET=secret-canary-value"
+    )
+    with pytest.raises(vr.RenderError) as exc:
+        vr.render_html(
+            qt,
+            tmp_path,
+            project="qt-snapshot-recorder",
+            stamp="20261215-170000",
+            markmap_bin="stub",
+            runner=lambda cmd: stub_result(2, "", leaked_stderr),
+        )
+    message = str(exc.value)
+    assert "exit code 2" in message
+    assert "[REDACTED]" in message
+    for pattern in ("ghp_", "github_pat_", "sk-", "LARK_APP_SECRET"):
+        assert pattern not in message
+    for canary in SECRET_CANARIES:
+        assert canary.split("=", 1)[-1] not in message
+    assert not (tmp_path / "qt-snapshot-recorder-20261215-170000.html").exists()
+    assert (tmp_path / "qt-snapshot-recorder-20261215-170000.md").exists()
+
+
 def test_module_has_no_network_or_llm_imports_and_env_reads_only_in_discovery():
     source = (ROOT / "scripts" / "view_render.py").read_text(encoding="utf-8")
     assert not re.search(
@@ -1055,7 +1149,7 @@ def test_polish_validator_rejects_invalid_proposals():
     assert any("only id/title allowed" in e for e in first_errors(mutate(lifecycle="done")))
     missing_key_props = [{"id": valid[0]["id"]}] + valid[1:]
     assert any("missing keys" in e for e in first_errors(missing_key_props))
-    # Rule 3: fabricated facts/tokens must already exist in the view.
+    # Rule 3: fabricated facts/tokens must already exist in that node's corpus.
     num_errs = first_errors(mutate("版本 999 说明"))
     assert any("number not in view: 999" in e for e in num_errs)
     id_errs = first_errors(mutate("修复 T-999 的问题"))
@@ -1067,12 +1161,88 @@ def test_polish_validator_rejects_invalid_proposals():
     status_errs = first_errors(mutate("状态 rejected"))
     assert any("status word not in view: rejected" in e for e in status_errs)
 
+    # A11: title length > 40 rejected; 40-char boundary accepted (S3).
+    too_long = first_errors(mutate("测" * 41))
+    assert any("exceeds 40 chars (41)" in e for e in too_long)
+    assert first_errors(mutate("测" * 40)) == []
+
+    # 普通英文词不应被误判为 SHA/代号（acceded/T-shirt）。
+    assert first_errors(mutate("acceded T-shirt")) == []
+
     bad_props = mutate("版本 999 说明")
     snapshot = copy.deepcopy(qt)
     with pytest.raises(vr.PolishError) as exc:
         vr.apply_title_polish(qt, bad_props)
     assert "999" in str(exc.value)
     assert qt == snapshot  # fail loud, no partial application
+
+
+def test_polish_uses_per_node_corpus_and_exact_token_sets():
+    qt = load_view("qt")
+    assert "v0.1.0" not in qt["nodes"]["T-001"]["title"]
+
+    def props_with(target: str, title: str) -> list[dict]:
+        props = [
+            {"id": nid, "title": data["title"]}
+            for nid, data in qt["nodes"].items()
+        ]
+        for item in props:
+            if item["id"] == target:
+                item["title"] = title
+        return props
+
+    # M1: tokens only present on T-002 / PR nodes must be rejected for T-001.
+    cross_node = props_with("T-001", "发布 v0.1.0 done merged")
+    errors = vr.validate_polish(qt, cross_node)
+    assert any("T-001: title introduces number not in view: 0" in e for e in errors)
+    assert any("status word not in view: done" in e for e in errors)
+    assert any("status word not in view: merged" in e for e in errors)
+    assert any("ID/code not in view: v0" in e for e in errors)
+    snapshot = copy.deepcopy(qt)
+    with pytest.raises(vr.PolishError):
+        vr.apply_title_polish(qt, cross_node)
+    assert qt == snapshot
+
+    # Same tokens are allowed when they appear in that node's source_excerpts.
+    excerpts = {"T-001": ["S2 已合并 v0.1.0 done merged 2026-12-15"]}
+    excerpt_props = props_with("T-001", "已发布 v0.1.0 done merged")
+    assert vr.validate_polish(qt, excerpt_props, excerpts=excerpts) == []
+    polished = vr.apply_title_polish(qt, excerpt_props, excerpts=excerpts)
+    assert polished["nodes"]["T-001"]["title"] == "已发布 v0.1.0 done merged"
+
+    # Excerpts are per-node: T-001's excerpt must not authorize T-002's title.
+    leak_props = props_with("T-002", "已发布 v0.1.0 done merged")
+    leak_errors = vr.validate_polish(qt, leak_props, excerpts=excerpts)
+    assert any(e.startswith("T-002:") for e in leak_errors)
+
+    # Node's own `source_excerpts` field works without the optional parameter.
+    synthetic = make_view(
+        {
+            "p": {"id": "p", "kind": "project", "title": "P", "children": ["a", "b"]},
+            "a": {
+                "id": "a",
+                "kind": "task",
+                "title": "任务 a",
+                "children": [],
+                "source_excerpts": ["版本 42 代号 ADR-009"],
+            },
+            "b": {"id": "b", "kind": "task", "title": "任务 b", "children": []},
+        },
+        "p",
+    )
+    syn_props = [
+        {"id": nid, "title": data["title"]}
+        for nid, data in synthetic["nodes"].items()
+    ]
+    for item in syn_props:
+        if item["id"] == "a":
+            item["title"] = "版本 42 ADR-009"
+    assert vr.validate_polish(synthetic, syn_props) == []
+    for item in syn_props:
+        if item["id"] == "b":
+            item["title"] = "版本 42 ADR-009"
+    syn_errors = vr.validate_polish(synthetic, syn_props)
+    assert any(e.startswith("b:") for e in syn_errors)
 
 
 # ---------------------------------------------------------------------------
@@ -1108,7 +1278,6 @@ def test_delta_changes_no_change_and_line_cap():
         "children": [],
     }
     del cur["nodes"]["R-008"]
-    cur["root_id"] if False else None
     cur["nodes"]["project:qt-snapshot-recorder/g:risks"]["children"] = [
         c for c in cur["nodes"]["project:qt-snapshot-recorder/g:risks"]["children"] if c != "R-008"
     ]
@@ -1122,13 +1291,10 @@ def test_delta_changes_no_change_and_line_cap():
     changed = [nid for nid, n in many_cur["nodes"].items() if n.get("kind") == "task"][0]
     many_prev["nodes"][changed]["lifecycle"] = "doing"
     # create 15 synthetic changed slices
-    base_children = list(many_cur["nodes"]["T-001"]["children"])
-    new_ids = []
     for i in range(15):
         sid = f"T-001/S{90 + i}"
         many_cur["nodes"][sid] = {"id": sid, "kind": "slice", "title": f"slice {i}", "lifecycle": "ready", "status": "doc:ready", "children": []}
         many_prev["nodes"][sid] = {"id": sid, "kind": "slice", "title": f"slice {i}", "lifecycle": "planning", "status": "doc:planning", "children": []}
-        new_ids.append(sid)
     capped = vr.render_delta(many_prev, many_cur)
     assert len(capped.splitlines()) <= 10
     assert "项变化" in capped.splitlines()[-1]
@@ -1138,8 +1304,6 @@ def test_delta_changes_no_change_and_line_cap():
     assert len(capped1.splitlines()) == 1
     with pytest.raises(ValueError):
         vr.render_delta(qt, qt, max_lines=0)
-    assert "T-001" in base_children[0] or base_children
-    assert new_ids
 
 
 def test_text_since_delta_within_ten_lines(tmp_path):
@@ -1214,6 +1378,17 @@ def test_empty_and_abnormal_inputs():
     bad_node_view = make_view({"r": "not-an-object"}, "r")
     with pytest.raises(ValueError):
         vr.render_markmap(bad_node_view)
+    cycle_view = make_view(
+        {
+            "r": {"id": "r", "kind": "project", "title": "R", "children": ["c"]},
+            "c": {"id": "c", "kind": "task", "title": "C", "children": ["r"]},
+        },
+        "r",
+    )
+    with pytest.raises(ValueError):
+        vr.render_markmap(cycle_view, depth="all")
+    with pytest.raises(ValueError):
+        vr.render_markmap(cycle_view)
 
     # Minimal view with missing optional metadata still renders deterministically.
     minimal = make_view(
