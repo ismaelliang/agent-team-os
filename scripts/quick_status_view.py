@@ -40,6 +40,29 @@ ICONS = {
 }
 
 
+
+def humanize_ids(text: str) -> str:
+    """Display IDs as full words: Task-001, Slice-1, Decision-1, Gate-0, ...
+    URLs are preserved verbatim (never rewrite GitHub links / file paths)."""
+    if not text:
+        return text
+    def _one(seg: str) -> str:
+        seg = re.sub(r"\bGATE-T-(\d+)\b", r"Gate-Task-\1", seg)
+        seg = re.sub(r"\bREVIEW-T-(\d+)\b", r"Review-Task-\1", seg)
+        seg = re.sub(r"\bT-(\d+)\b", r"Task-\1", seg)
+        seg = re.sub(r"\bPLAN-(\d+)\b", r"Plan-\1", seg)
+        seg = re.sub(r"\bR-(\d+)\b", r"Risk-\1", seg)
+        seg = re.sub(r"\bK-(\d+)\b", r"Knowledge-\1", seg)
+        seg = re.sub(r"\bG([0-3])\b", r"Gate-\1", seg)
+        seg = re.sub(r"\bQ(\d+)\b", r"Question-\1", seg)
+        seg = re.sub(r"\bM(\d+)\b", r"Milestone-\1", seg)
+        seg = re.sub(r"(?<![A-Za-z0-9])S(\d+[a-z]?)(?![A-Za-z0-9])", r"Slice-\1", seg)
+        seg = re.sub(r"(?<![A-Za-z0-9])D(\d+)(?![A-Za-z0-9])", r"Decision-\1", seg)
+        seg = re.sub(r"(?<![A-Za-z0-9])A(\d+)(?![A-Za-z0-9])", r"Acceptance-\1", seg)
+        return seg
+    parts = re.split(r"(https?://[^\s\)\]\"<>]+)", text)
+    return "".join(parts[i] if i % 2 else _one(parts[i]) for i in range(len(parts)))
+
 def resolve_product_dir(local_dir: str) -> Path:
     """Resolve product repo path from config; tolerate running inside a git worktree."""
     candidates = [ROOT / local_dir]
@@ -273,7 +296,7 @@ def derive(facts: dict, project_dir: Path, repo: str, branch: str) -> dict:
 
 def render_markdown(project: str, d: dict) -> str:
     lines = [f"# {project} · 项目状态视图", "", f"> 派生视图（非事实源） · as_of {d['as_of']} · {d['head']}", ""]
-    lines += ["## M0 定位", f"- {d['position'] or '(未解析到项目目标)'}", ""]
+    lines += ["## 项目定位", f"- {d['position'] or '(未解析到项目目标)'}", ""]
     lines += ["## 任务"]
     for t in d["tasks"]:
         icon = ICONS.get(t["lifecycle"], "❓")
@@ -294,13 +317,13 @@ def render_markdown(project: str, d: dict) -> str:
         ev += t["verdicts"][:4]
         if ev:
             lines.append("  - 证据：" + " · ".join(ev))
-        lines.append(f"  - 任务卡：[{t['file']}]({t['github_url']})")
+        lines.append(f"  - 任务卡：[打开任务卡]({t['github_url']})")
     lines += ["", "## 平台概览", f"- 已合并 PR {len(d['merged_prs'])} · 打开 PR {len(d['open_prs'])} · release {len(d['releases'])}"]
     if d["releases"]:
         lines.append("- 最新 release：" + "、".join(f"`{r.get('tag_name')}`" for r in d["releases"][-3:]))
     lines += ["", "## 风险"]
     lines += [f"- {r}" for r in d["risks"]]
-    return "\n".join(lines) + "\n"
+    return humanize_ids("\n".join(lines)) + "\n"
 
 
 def render_text(project: str, d: dict, md_path: Path | None = None, html_path: Path | None = None) -> str:
@@ -323,7 +346,7 @@ def render_text(project: str, d: dict, md_path: Path | None = None, html_path: P
         lines.append(f"Markmap：{md_path}")
     if html_path:
         lines.append(f"HTML：{html_path}")
-    return "\n".join(lines[:10]) + "\n"
+    return humanize_ids("\n".join(lines[:10])) + "\n"
 
 
 def render_html(md_path: Path, html_path: Path) -> str | None:
