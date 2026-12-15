@@ -109,14 +109,23 @@ MCP 工具可用后，Claude 可以直接：
 ### B5. Bridge 接入（当前已实现最小闭环）
 
 ```bash
-# 启动常驻轮询（读取 agent-team/.env）
-python scripts/feishu_bridge.py --interval 3
+# 默认：lark-oapi 长连接接收事件（需先配置事件订阅，见下）
+python scripts/feishu_bridge.py
+
+# 回退：轮询 REST（无需事件订阅）
+python scripts/feishu_bridge.py --transport poll --interval 3
 
 # 本地模拟一条 @bot 消息（不发送到飞书）
 python scripts/feishu_bridge.py --simulate "汇报项目现状，总体进度" --dry-run
 ```
 
-- 接收：轮询 `GET /im/v1/messages`（当前实现，不依赖事件订阅/长连接；权限需要 `im:message` + `im:message.group_msg`）；
+长连接前置配置（飞书开放平台）：
+1. 事件与回调 → 事件配置 → 订阅方式选择 **使用长连接接收事件**；
+2. 添加事件 `im.message.receive_v1`；
+3. 创建应用版本并发布；安装依赖 `pip install -r bridge/requirements.txt`。
+4. 启动后 `runs/bridge/bridge.log` 应出现 `"transport": "ws"` 和 lark `connected to wss://...`；事件到达时先入队，worker 串行处理（handler 不阻塞事件 ack）。
+
+- 接收：默认 lark-oapi WebSocket 长连接（事件推送）；`--transport poll` 保留 REST 轮询 fallback；ws 用 `runs/bridge/ws_seen.json` 去重，poll 用 `runs/bridge/state.json` 游标；
 - 过滤：只响应 `FEISHU_ME_OPEN_ID` / `FEISHU_ALLOWED_USERS` 白名单用户，且消息必须 @bot；忽略 bot/app 消息；
 - 路由：自然语言现状/进度问题 → `reporter`（`scripts/query_project_status.py`：collector status facts + `run_agent.py --role reporter`）；help → 内置帮助；merge/审批 → 只回复策略说明；
 - 回复：先发 ack，再发纯文本简报（@提问人）；

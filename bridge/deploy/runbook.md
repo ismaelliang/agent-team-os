@@ -31,6 +31,8 @@ FEISHU_ME_OPEN_ID=ou_me
 ```
 
 > 本地/当前机器直接放在 `agent-team/.env`（已 gitignore）；脚本会读取。
+>
+> 长连接模式还需在飞书开放平台：事件与回调 → 事件配置 → 订阅方式选“使用长连接接收事件”，添加 `im.message.receive_v1`，发布应用版本。若暂不配置可加 `--transport poll` 使用轮询回退。
 
 ## 健康检查
 

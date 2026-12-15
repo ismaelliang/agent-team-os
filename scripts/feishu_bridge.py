@@ -16,18 +16,25 @@ Auth/fact rules:
   - bot messages are ignored
   - facts come from GitHub/git/docs; Feishu chat is only context
 
+Transport:
+  - default: lark-oapi WebSocket long connection (events push; requires Feishu app event
+    subscription "使用长连接接收事件" + im.message.receive_v1)
+  - fallback: REST polling (--transport poll)
+
 Usage:
-  python scripts/feishu_bridge.py --once
-  python scripts/feishu_bridge.py --interval 3
+  python scripts/feishu_bridge.py                      # ws long connection (default)
+  python scripts/feishu_bridge.py --transport poll --interval 3
+  python scripts/feishu_bridge.py --once               # poll once / baseline
   python scripts/feishu_bridge.py --simulate "汇报项目现状，总体进度" --dry-run
-  python scripts/feishu_bridge.py --simulate "汇报项目现状，总体进度"
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import queue
 import sys
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -43,6 +50,7 @@ from query_project_status import query_status  # noqa: E402
 TZ = timezone(timedelta(hours=8))
 API_BASE = "https://open.feishu.cn/open-apis"
 STATE_PATH = ROOT / "runs" / "bridge" / "state.json"
+SEEN_PATH = ROOT / "runs" / "bridge" / "ws_seen.json"
 LOG_PATH = ROOT / "runs" / "bridge" / "bridge.log"
 
 HELP_TEXT = """我是 agent-team-bridge，可以帮你转给对应 agent：
@@ -366,6 +374,179 @@ class Bridge:
         return {"baseline": False, "messages": len(items), "handled": handled}
 
 
+
+def event_to_message(data) -> dict | None:
+    """Convert a lark-oapi P2ImMessageReceiveV1 event to our internal message dict."""
+    ev = getattr(data, "event", None)
+    if ev is None:
+        return None
+    message = getattr(ev, "message", None)
+    sender = getattr(ev, "sender", None)
+    if message is None or sender is None:
+        return None
+    sender_id_obj = getattr(sender, "sender_id", None)
+    open_id = getattr(sender_id_obj, "open_id", "") if sender_id_obj is not None else ""
+    mentions = []
+    for m in (getattr(message, "mentions", None) or []):
+        mid = getattr(m, "id", None)
+        mentions.append(
+            {
+                "key": getattr(m, "key", "") or "",
+                "id": (getattr(mid, "open_id", "") if mid is not None else "") or "",
+                "id_type": "open_id",
+                "name": getattr(m, "name", "") or "",
+            }
+        )
+    return {
+        "message_id": getattr(message, "message_id", "") or "",
+        "msg_type": getattr(message, "message_type", "") or "",
+        "create_time": str(getattr(message, "create_time", 0) or 0),
+        "chat_id": getattr(message, "chat_id", "") or "",
+        "thread_id": getattr(message, "thread_id", "") or "",
+        "root_id": getattr(message, "root_id", "") or "",
+        "parent_id": getattr(message, "parent_id", "") or "",
+        "sender": {
+            "id": open_id or "",
+            "id_type": "open_id",
+            "sender_type": getattr(sender, "sender_type", "") or "",
+        },
+        "mentions": mentions,
+        "body": {"content": getattr(message, "content", "") or ""},
+    }
+
+
+class SeenStore:
+    """Persistent message-id dedupe for long-connection events (at-least-once delivery)."""
+
+    def __init__(self, path: Path = SEEN_PATH, limit: int = 500):
+        self.path = path
+        self.limit = limit
+        self._lock = threading.Lock()
+        self._ids: list[str] = []
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                self._ids = [str(x) for x in (data.get("processed_ids") or [])]
+        except Exception:
+            self._ids = []
+
+    def mark(self, message_id: str) -> bool:
+        if not message_id:
+            return False
+        with self._lock:
+            if message_id in self._ids:
+                return False
+            self._ids.append(message_id)
+            self._ids = self._ids[-self.limit :]
+            try:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = self.path.with_suffix(".tmp")
+                tmp.write_text(json.dumps({"processed_ids": self._ids}, ensure_ascii=False), encoding="utf-8")
+                tmp.replace(self.path)
+            except OSError:
+                pass
+            return True
+
+
+class WsRunner:
+    """Queue events from the lark-oapi handler and process them serially in a worker."""
+
+    def __init__(self, bridge: "Bridge", seen_path: Path = SEEN_PATH):
+        self.bridge = bridge
+        self.seen = SeenStore(seen_path)
+        self.queue: queue.Queue = queue.Queue(maxsize=100)
+
+    def on_event(self, data) -> bool:
+        msg = event_to_message(data)
+        if not msg:
+            return False
+        if msg.get("chat_id") and msg["chat_id"] != self.bridge.chat_id:
+            log("ws_ignore", reason="other-chat", chat_id=msg.get("chat_id"), message_id=msg.get("message_id"))
+            return False
+        mid = msg.get("message_id") or ""
+        if not self.seen.mark(mid):
+            log("ws_ignore", reason="duplicate-event", message_id=mid)
+            return False
+        log(
+            "ws_event",
+            message_id=mid,
+            chat_id=msg.get("chat_id"),
+            msg_type=msg.get("msg_type"),
+            sender_type=(msg.get("sender") or {}).get("sender_type"),
+        )
+        try:
+            self.queue.put_nowait(msg)
+        except queue.Full:
+            log("ws_error", reason="queue-full", message_id=mid)
+            return False
+        return True
+
+    def process_one(self, msg: dict) -> dict:
+        try:
+            res = self.bridge.handle_message(msg)
+            if res.get("action") != "replied":
+                log("ws_handled", message_id=msg.get("message_id"), result=res)
+            return res
+        except Exception as exc:  # noqa: BLE001
+            log("ws_error", message_id=msg.get("message_id"), error=str(exc)[:500])
+            return {"action": "error", "error": str(exc)}
+
+    def worker(self) -> None:
+        while True:
+            msg = self.queue.get()
+            try:
+                self.process_one(msg)
+            finally:
+                self.queue.task_done()
+
+
+def run_ws_bridge(bridge: "Bridge", runner: WsRunner | None = None) -> int:
+    """Receive im.message.receive_v1 via lark-oapi WebSocket long connection."""
+    try:
+        import lark_oapi as lark
+    except ImportError as exc:  # noqa: BLE001
+        raise SystemExit("lark-oapi not installed; run: python -m pip install lark-oapi") from exc
+    bridge.ensure_bot_info()
+    runner = runner or WsRunner(bridge)
+    worker = threading.Thread(target=runner.worker, name="bridge-worker", daemon=True)
+    worker.start()
+
+    def _on_p2_message_receive(data) -> None:
+        # Must return quickly; actual status query runs in the worker thread.
+        runner.on_event(data)
+
+    handler = (
+        lark.EventDispatcherHandler.builder("", "")
+        .register_p2_im_message_receive_v1(_on_p2_message_receive)
+        .build()
+    )
+    log(
+        "bridge_start",
+        transport="ws",
+        chat_id=bridge.chat_id,
+        bot_open_id=bridge.bot_info.get("open_id"),
+    )
+    client = lark.ws.Client(
+        bridge.client.app_id,
+        bridge.client.app_secret,
+        event_handler=handler,
+        log_level=lark.LogLevel.INFO,
+    )
+    try:
+        client.start()
+    except KeyboardInterrupt:
+        log("bridge_stop", reason="keyboard-interrupt")
+        return 0
+    except Exception as exc:  # noqa: BLE001
+        log("bridge_error", transport="ws", error=str(exc)[:500])
+        print(
+            "长连接连接失败：请检查飞书开放平台 事件与回调 → 事件配置 → "
+            "订阅方式选择“使用长连接接收事件”，已添加事件 im.message.receive_v1，并发布应用版本。",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
 def make_bridge(dry_run: bool = False) -> Bridge:
     fn.load_env()
     app_id = os.getenv("LARK_APP_ID")
@@ -401,8 +582,9 @@ def simulate_bridge(bridge: Bridge, text: str, send: bool) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--transport", choices=["ws", "poll"], default="ws", help="ws long connection (default) or poll")
     parser.add_argument("--once", action="store_true", help="poll once and exit")
-    parser.add_argument("--interval", type=float, default=3.0, help="poll interval seconds")
+    parser.add_argument("--interval", type=float, default=3.0, help="poll interval seconds (poll transport)")
     parser.add_argument("--baseline-only", action="store_true", help="set cursor to latest message and exit")
     parser.add_argument("--simulate", default=None, help="simulate an @bot text message")
     parser.add_argument("--dry-run", action="store_true", help="with --simulate: do not send to Feishu")
@@ -429,7 +611,10 @@ def main() -> int:
         log("poll_done", result=res)
         return 0
 
-    log("bridge_start", interval=args.interval, chat_id=bridge.chat_id)
+    if args.transport == "ws":
+        return run_ws_bridge(bridge)
+
+    log("bridge_start", transport="poll", interval=args.interval, chat_id=bridge.chat_id)
     polls = 0
     while True:
         try:

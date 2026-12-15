@@ -8,10 +8,13 @@ Bridge 是常驻进程：接收飞书群消息，路由到 agent role，按任�
 
 ```
 飞书群 @agent-team-bridge
-        │  (轮询 IM API GET /im/v1/messages, 默认 3s)
+        │  lark-oapi WebSocket 长连接 im.message.receive_v1（默认，事件推送）
+        │  或 REST 轮询 GET /im/v1/messages（--transport poll，fallback）
         ▼
 feishu_bridge.py
   ├─ 过滤：仅白名单用户 + 必须 @bot；忽略 bot/app 消息
+  ├─ 去重：ws 用 runs/bridge/ws_seen.json；poll 用 runs/bridge/state.json 游标
+  ├─ 队列：事件 handler 快速入队；worker 串行处理（不阻塞飞书事件 ack）
   ├─ 路由：自然语言/快捷命令 → role
   │    ├─ 现状 / 进度 / 报告类问题 → reporter
   │    ├─ help / 帮助 / /help   → 内置帮助
@@ -22,23 +25,34 @@ feishu_bridge.py
        └─ 纯文本回复群里（@提问人）
 ```
 
-- 状态：`runs/bridge/state.json`（消息游标/去重）
-- 日志：`runs/bridge/bridge.log`（JSON lines）
-- 首次启动会以当前最新消息为 baseline，不回放历史消息。
+- 默认 transport：`ws`（lark-oapi 长连接）；需要飞书开放平台开启长连接事件订阅（见下）。
+- fallback transport：`--transport poll`，不需要事件订阅，保留即可用。
+- 状态：ws 用 `runs/bridge/ws_seen.json` 去重；poll 用 `runs/bridge/state.json` 游标并跳过历史消息。
+- 日志：`runs/bridge/bridge.log`（JSON lines）。
+- 依赖：`pip install -r bridge/requirements.txt`（含 `lark-oapi`、`requests`）。
 
 ### 用法
 
 ```bash
-# 常驻轮询
-python scripts/feishu_bridge.py --interval 3
+# 默认：lark-oapi 长连接接收事件（需先在飞书开放平台配置事件订阅）
+python scripts/feishu_bridge.py
 
-# 只轮询一次 / 重新设 baseline
+# fallback：轮询 REST
+python scripts/feishu_bridge.py --transport poll --interval 3
+
+# 只轮询一次 / 重新设 baseline（poll）
 python scripts/feishu_bridge.py --once
 python scripts/feishu_bridge.py --baseline-only
 
 # 模拟一条 @bot 消息（dry-run 不发送到飞书）
 python scripts/feishu_bridge.py --simulate "汇报项目现状，总体进度" --dry-run
 ```
+
+飞书开放平台需要配置：
+1. 应用开启机器人能力，权限含 `im:message`、`im:message:send_as_bot`、`im:chat:readonly`、`im:message:readonly`、`im:message.group_msg`。
+2. **事件与回调 → 事件配置 → 订阅方式选择“使用长连接接收事件”**；
+3. 添加事件 **`im.message.receive_v1`**；
+4. 创建版本并发布。
 
 在飞书群里直接自然语言即可：
 
@@ -55,14 +69,13 @@ python scripts/feishu_bridge.py --simulate "汇报项目现状，总体进度" -
 - 权威事实：GitHub PR/merge/review/checks/release、git commit、产品 `docs/` 状态、GATE/REVIEW 文件。
 - 飞书群聊、agent 自述不算审批事实；最终审批/merge/tag 仍由人在 GitHub 网页完成。
 - 机器人只响应白名单用户（`FEISHU_ME_OPEN_ID` / `FEISHU_ALLOWED_USERS`）且在群内 @bot 的消息。
-- 当前是单进程串行处理（一次状态查询约 30–60s，先发 ack 再发结果）。
+- 当前是单进程串行处理（一次状态查询约 30–60s，先发 ack 再发结果）；长连接 handler 只入队后立即返回。
+- 多轮续聊（`--resume` / `--session-id` + session store）和流式卡片是后续独立改造，长连接本身不提供。
 
 ### 后续可扩展
 
 - 多意图路由到 planner / developer / reviewer / gatekeeper（例如 `/task`、方案修改请求）。
-- 审批/merge 意图只做 GitHub 链接引导，不做群内命令流（已按该原则实现）。
-- 若需要秒级收到事件，可把轮询升级为 `lark-oapi` 长连接 `im.message.receive_v1`；轮询版不依赖事件订阅配置，当前即可用。
-- 会话续聊（`--resume` / `--session-id`）与 task lock / 队列。
+- 多轮 session 续聊、流式卡片、task lock / 队列。
 
 ## 为什么不是“每个 bot 一个常开 CLI”
 
@@ -82,10 +95,11 @@ python scripts/feishu_bridge.py --simulate "汇报项目现状，总体进度" -
 
 1. 飞书开放平台自建应用，启用机器人能力。
 2. 权限至少：`im:message`、`im:message:send_as_bot`、`im:chat:readonly`、`im:message:readonly`、`im:message.group_msg`（读取群消息）。
-3. 把应用加入目标群；记录 `chat_id`、`app_id`、`app_secret`、`FEISHU_ME_OPEN_ID`。
-4. 写入 `agent-team/.env`（gitignored，600）：`LARK_APP_ID`、`LARK_APP_SECRET`、`FEISHU_CHAT_ID`、`FEISHU_ME_OPEN_ID`。
-5. 启动 `scripts/feishu_bridge.py`，在群里 @agent-team-bridge 发自然语言问题。
-6. 飞书只做通知/提问入口；审批事实在 GitHub/GitLab；不写本地审批账本；最终合入/部署仍由人执行（review/merge 在 GitHub 网页完成）。
+3. **长连接事件订阅**：事件与回调 → 事件配置 → 订阅方式选择“使用长连接接收事件”，添加 `im.message.receive_v1`，创建版本并发布。
+4. 把应用加入目标群；记录 `chat_id`、`app_id`、`app_secret`、`FEISHU_ME_OPEN_ID`。
+5. 写入 `agent-team/.env`（gitignored，600）：`LARK_APP_ID`、`LARK_APP_SECRET`、`FEISHU_CHAT_ID`、`FEISHU_ME_OPEN_ID`。
+6. 安装依赖 `pip install -r bridge/requirements.txt`，启动 `scripts/feishu_bridge.py`（默认 ws），在群里 @agent-team-bridge 发自然语言问题。
+7. 飞书只做通知/提问入口；审批事实在 GitHub/GitLab；不写本地审批账本；最终合入/部署仍由人执行（review/merge 在 GitHub 网页完成）。
 
 ## PR 通知
 
@@ -94,6 +108,6 @@ python scripts/feishu_bridge.py --simulate "汇报项目现状，总体进度" -
 
 ## 服务器部署
 
-- `bridge/deploy/agent-team-bridge.service`：systemd 模板（`Restart=always`），ExecStart 指向 `scripts/feishu_bridge.py --interval 3`。
+- `bridge/deploy/agent-team-bridge.service`：systemd 模板（`Restart=always`），ExecStart 指向 `scripts/feishu_bridge.py`（ws 长连接）。
 - `bridge/deploy/runbook.md`：安装、配置、启动、排障。
 - Bridge 与产品 repo/worktree 在同一台机器；`claude` CLI 与 conda env 就绪。

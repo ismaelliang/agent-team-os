@@ -116,3 +116,84 @@ class BridgeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WsTransportTests(unittest.TestCase):
+    def _fake_event(self, text="@_user_1 汇报项目现状", chat_id="oc_test", message_id="om_evt_1"):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(
+            event=SimpleNamespace(
+                sender=SimpleNamespace(
+                    sender_id=SimpleNamespace(open_id="ou_me"),
+                    sender_type="user",
+                ),
+                message=SimpleNamespace(
+                    message_id=message_id,
+                    message_type="text",
+                    create_time=1234567890000,
+                    chat_id=chat_id,
+                    thread_id="",
+                    root_id="",
+                    parent_id="",
+                    content=json.dumps({"text": text}, ensure_ascii=False),
+                    mentions=[
+                        SimpleNamespace(
+                            key="@_user_1",
+                            id=SimpleNamespace(open_id="ou_bot"),
+                            name="agent-team-bridge",
+                        )
+                    ],
+                ),
+            )
+        )
+
+    def test_event_to_message(self):
+        msg = fb.event_to_message(self._fake_event())
+        self.assertEqual(msg["message_id"], "om_evt_1")
+        self.assertEqual(msg["msg_type"], "text")
+        self.assertEqual(msg["chat_id"], "oc_test")
+        self.assertEqual(msg["sender"]["id"], "ou_me")
+        self.assertEqual(msg["sender"]["sender_type"], "user")
+        self.assertEqual(msg["mentions"][0]["id"], "ou_bot")
+        self.assertEqual(fb.extract_text(msg["body"]["content"]), "@_user_1 汇报项目现状")
+
+    def test_ws_runner_dedupe_and_filters(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            bridge = fb.Bridge(DummyClient(), "oc_test", {"ou_me"})
+            runner = fb.WsRunner(bridge, seen_path=Path(td) / "seen.json")
+            self.assertTrue(runner.on_event(self._fake_event()))
+            self.assertFalse(runner.on_event(self._fake_event()))  # duplicate
+            self.assertEqual(runner.queue.qsize(), 1)
+            self.assertFalse(runner.on_event(self._fake_event(chat_id="oc_other")))
+            msg = runner.queue.get_nowait()
+            self.assertEqual(msg["message_id"], "om_evt_1")
+            # dedupe persists across restart
+            runner2 = fb.WsRunner(bridge, seen_path=Path(td) / "seen.json")
+            self.assertFalse(runner2.on_event(self._fake_event()))
+
+    def test_ws_runner_process_routes_to_reporter(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            bridge = fb.Bridge(DummyClient(), "oc_test", {"ou_me"})
+            runner = fb.WsRunner(bridge, seen_path=Path(td) / "seen.json")
+            calls = {}
+
+            def fake_query(question, project="qt-snapshot-recorder", timeout=540):
+                calls["question"] = question
+                return {"text": "【项目现状】ws 测试", "role": "reporter", "fallback": False, "elapsed_s": 1.0}
+
+            orig = fb.query_status
+            fb.query_status = fake_query
+            try:
+                runner.on_event(self._fake_event(text="@_user_1 汇报项目现状，总体进度"))
+                msg = runner.queue.get_nowait()
+                res = runner.process_one(msg)
+            finally:
+                fb.query_status = orig
+            self.assertEqual(res["role"], "reporter")
+            self.assertEqual(calls["question"], "汇报项目现状，总体进度")
+            self.assertEqual(len(bridge.client.sent), 2)
