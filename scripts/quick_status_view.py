@@ -305,10 +305,17 @@ def render_markdown(project: str, d: dict) -> str:
         if t["goal"]:
             lines.append(f"  - 目标：{t['goal']}")
         if t["plan"].get("slices"):
-            sl = "；".join(f"{s['id']} {s['title']}" for s in t["plan"]["slices"])
-            lines.append(f"  - 切片：{sl}")
+            lines.append("  - 切片")
+            for sl in t["plan"]["slices"]:
+                sid = sl["id"][1:] if sl["id"].startswith("S") else sl["id"]
+                lines.append(f"    - Slice-{sid} {sl['title']}")
+                if sl.get("deps"):
+                    lines.append(f"      - 依赖：{sl['deps']}")
+                lines.append("      - 状态：待开始")
         if t["plan"].get("decisions"):
-            lines.append("  - 待决定：" + "；".join(t["plan"]["decisions"]))
+            lines.append("  - 待决定")
+            for dec in t["plan"]["decisions"]:
+                lines.append(f"    - {dec}")
         ev = []
         for pr in t["prs"][:5]:
             ev.append(f"PR #{pr.get('number')} `{short_sha(pr.get('merge_commit_sha'))}`")
