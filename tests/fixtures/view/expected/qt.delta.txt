@@ -1,0 +1,2 @@
+🔄 T-002 · 走通 agent 工作流：最小可验证模块 · planning→done（status: doc:planning→released:v0.1.0）
+⚠️ 新冲突 T-002 · lifecycle: ready→done（以平台为准）

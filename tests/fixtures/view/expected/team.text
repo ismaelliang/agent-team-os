@@ -1,0 +1,9 @@
+agent-team-os · 项目状态视图 · as_of 2026-12-15T17:00:00+08:00 · main@ddb4980
+定位：human-agent 团队的操作系统
+🧭 PLAN-BRIDGE-001 · 薄 Transport + Orchestrator Agent 与 Team… · ready (approved_design) · ⚠️（以平台为准）
+🧭 PLAN-REVIEW-001 · LLM Reviewer 流水线 · ready (approved_design) · ⚠️ proposed/TBD→PR #8 merged（以平台为准）
+⏳ PLAN-VIEW-001 · 动态派生项目状态视图（Markmap + 10 行文本 + JSON） · planning (doc:planning) · 待定 3 项
+待决定：VIEW-001/D1, VIEW-001/D2, VIEW-001/D3（3 项） · 位置：PLAN-BRIDGE-001 PLAN 批准 → BRIDGE-001 · PLAN-REV…
+平台概览：merged:9 open:0 release:none
+下钻：python scripts/project_view.py --project agent-team-os --node PLAN-BRIDGE-001
+Markmap/HTML：python scripts/project_view.py --project agent-team-os --format html

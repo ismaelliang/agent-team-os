@@ -1,0 +1,16 @@
+# 🟢 project:agent-team-os · agent-team-os · human-agent 团队的操作系统 · active · [README.md](https://github.com/ismaelliang/agent-team-os/blob/main/README.md) [CHARTER.md](https://github.com/ismaelliang/agent-team-os/blob/main/CHARTER.md) [INDEX.md](https://github.com/ismaelliang/agent-team-os/blob/main/INDEX.md)
+- 🎯 goal:agent-team-os · human-agent 团队的操作系统 · defined · [README.md](https://github.com/ismaelliang/agent-team-os/blob/main/README.md) [CHARTER.md](https://github.com/ismaelliang/agent-team-os/blob/main/CHARTER.md) [INDEX.md](https://github.com/ismaelliang/agent-team-os/blob/main/INDEX.md)
+- 📁 project:agent-team-os/g:tasks · 任务 · 3 items
+  - 🧭 PLAN-BRIDGE-001 · 薄 Transport + Orchestrator Agent 与 Team… · ready (approved_design) · ⚠️ approval: proposed/TBD→PR #7 merged（以平台为准） · [PLAN](https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-BRIDGE-001.md) [ADR](https://github.com/ismaelliang/agent-team-os/blob/main/docs/adr/ADR-BRIDGE-001-thin-transport-orchestrator.md)
+  - 🧭 PLAN-REVIEW-001 · LLM Reviewer 流水线 · ready (approved_design) · ⚠️ approval: proposed/TBD→PR #8 merged（以平台为准） · [PLAN](https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-REVIEW-001.md) [ADR](https://github.com/ismaelliang/agent-team-os/blob/main/docs/adr/ADR-REVIEW-001-llm-reviewer-pipeline.md)
+  - ⏳ PLAN-VIEW-001 · 动态派生项目状态视图（Markmap + 10 行文本 + JSON） · planning (doc:planning) · 待定: VIEW-001/D1, VIEW-001/D2, VIEW-001/D3 · [PLAN](https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md)
+- 📁 project:agent-team-os/g:decisions · 待决定 · 3 pending
+  - ⏳ project:agent-team-os/g:decisions/PLAN-VIEW-001 · PLAN-VIEW-001 · 3 项待决定 · pending · 待定: VIEW-001/D1, VIEW-001/D2, VIEW-001/D3 · [PLAN](https://github.com/ismaelliang/agent-team-os/blob/main/docs/plans/PLAN-VIEW-001.md)
+- ✅ project:agent-team-os/g:platform · 平台概览 · merged:9 open:0 release:none
+  - ✅ PR:ismaelliang/agent-team-os#1 · #1 docs: adopt weak rules for agent per… · merged · [PR #1](https://github.com/ismaelliang/agent-team-os/pull/1)
+  - ✅ PR:ismaelliang/agent-team-os#2 · #2 docs: remove merge bot instructions · merged · [PR #2](https://github.com/ismaelliang/agent-team-os/pull/2)
+  - ✅ PR:ismaelliang/agent-team-os#3 · #3 feat: add daily report automation · merged · [PR #3](https://github.com/ismaelliang/agent-team-os/pull/3)
+  - ✅ PR:ismaelliang/agent-team-os#4 · #4 docs: add master index · merged · [PR #4](https://github.com/ismaelliang/agent-team-os/pull/4)
+  - ✅ PR:ismaelliang/agent-team-os#5 · #5 docs: migrate project docs · merged · [PR #5](https://github.com/ismaelliang/agent-team-os/pull/5)
+  - ✅ PR:ismaelliang/agent-team-os#6 · #6 feat: add minimal feishu bridge · merged · [PR #6](https://github.com/ismaelliang/agent-team-os/pull/6)
+  - ✅ PR:ismaelliang/agent-team-os#9 · #9 docs: human-agent workflow README · merged · [PR #9](https://github.com/ismaelliang/agent-team-os/pull/9)
