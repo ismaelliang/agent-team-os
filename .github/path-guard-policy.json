@@ -1,0 +1,74 @@
+{
+  "roles": {
+    "ismaelliang-dev-agent[bot]": {
+      "allow": ["**"],
+      "deny": [
+        "verification/**",
+        "fixtures/**",
+        ".claude/skills/verify-*/**",
+        "tests/acceptance/**",
+        "scripts/path_guard.py",
+        ".github/**"
+      ]
+    },
+    "ismaelliang-verifier-agent[bot]": {
+      "allow": [
+        "verification/**",
+        "fixtures/**",
+        ".claude/skills/verify-*/**",
+        "tests/acceptance/**",
+        "evidence/**"
+      ],
+      "deny": [
+        "scripts/path_guard.py",
+        ".github/**"
+      ]
+    },
+    "ismaelliang": {
+      "allow": ["**"],
+      "deny": []
+    }
+  },
+  "branches": {
+    "feat/**": {
+      "allow": ["**"],
+      "deny": [
+        "verification/**",
+        "fixtures/**",
+        ".claude/skills/verify-*/**",
+        "tests/acceptance/**",
+        "scripts/path_guard.py",
+        ".github/**"
+      ]
+    },
+    "fix/**": {
+      "allow": ["**"],
+      "deny": [
+        "verification/**",
+        "fixtures/**",
+        ".claude/skills/verify-*/**",
+        "tests/acceptance/**",
+        "scripts/path_guard.py",
+        ".github/**"
+      ]
+    },
+    "verify/**": {
+      "allow": [
+        "verification/**",
+        "fixtures/**",
+        ".claude/skills/verify-*/**",
+        "tests/acceptance/**",
+        "evidence/**"
+      ],
+      "deny": [
+        "scripts/path_guard.py",
+        ".github/**"
+      ]
+    }
+  },
+  "protected_branches": ["main", "develop"],
+  "branch_push_allow": {
+    "verify/**": ["ismaelliang-verifier-agent[bot]", "ismaelliang"]
+  },
+  "workflows_write_allow": ["ismaelliang"]
+}
