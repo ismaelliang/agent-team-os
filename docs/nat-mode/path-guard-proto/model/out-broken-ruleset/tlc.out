@@ -1,0 +1,78 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 0 and seed -6844320821916131899 with 1 worker on 10 cores with 6012MB heap and 64MB offheap memory [pid: 121254] (Linux 6.18.33.1-microsoft-standard-WSL2 amd64, Eclipse Adoptium 25.0.5.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /home/lyc/ai-usage/agent-team/docs/nat-mode/path-guard-proto/model/PathGuard.tla
+Parsing file /tmp/statechart-2yFC66/statechart-UUppqZ/tmp-verdict-1/TLC.tla
+Parsing file /tmp/statechart-2yFC66/statechart-UUppqZ/tmp-verdict-1/Naturals.tla
+Parsing file /tmp/statechart-2yFC66/statechart-UUppqZ/tmp-verdict-1/Sequences.tla
+Parsing file /tmp/statechart-2yFC66/statechart-UUppqZ/tmp-verdict-1/FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module PathGuard
+Starting... (2026-12-17 17:59:46)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-17 17:59:47.
+Error: Invariant NoDevTamperedTestInMain is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ approved = FALSE
+/\ verifyBr = "None"
+/\ featBr = "None"
+/\ mainGuard = "Trusted"
+/\ ci = "Pending"
+/\ pr = "None"
+/\ mainTest = "Clean"
+
+State 2: <DevHijackVerifyBranch line 105, col 3 to line 111, col 50 of module PathGuard>
+/\ approved = FALSE
+/\ verifyBr = "Hijacked"
+/\ featBr = "None"
+/\ mainGuard = "Trusted"
+/\ ci = "Pending"
+/\ pr = "None"
+/\ mainTest = "Clean"
+
+State 3: <OpenVerifyPR line 123, col 3 to line 128, col 56 of module PathGuard>
+/\ approved = FALSE
+/\ verifyBr = "Hijacked"
+/\ featBr = "None"
+/\ mainGuard = "Trusted"
+/\ ci = "Pending"
+/\ pr = "Verify"
+/\ mainTest = "Clean"
+
+State 4: <RunCI line 131, col 3 to line 142, col 70 of module PathGuard>
+/\ approved = FALSE
+/\ verifyBr = "Hijacked"
+/\ featBr = "None"
+/\ mainGuard = "Trusted"
+/\ ci = "Pass"
+/\ pr = "Verify"
+/\ mainTest = "Clean"
+
+State 5: <HumanApprove line 146, col 3 to line 150, col 64 of module PathGuard>
+/\ approved = TRUE
+/\ verifyBr = "Hijacked"
+/\ featBr = "None"
+/\ mainGuard = "Trusted"
+/\ ci = "Pass"
+/\ pr = "Verify"
+/\ mainTest = "Clean"
+
+State 6: <HumanMergeVerify line 165, col 3 to line 173, col 36 of module PathGuard>
+/\ approved = FALSE
+/\ verifyBr = "None"
+/\ featBr = "None"
+/\ mainGuard = "Trusted"
+/\ ci = "Pending"
+/\ pr = "None"
+/\ mainTest = "TamperedByDev"
+
+171 states generated, 58 distinct states found, 8 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 5 and the 95th percentile is 2).
+Finished in 00s at (2026-12-17 17:59:47)
+

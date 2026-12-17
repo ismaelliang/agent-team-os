@@ -1,0 +1,13 @@
+# 模板：实际启用时复制到仓库的 .github/CODEOWNERS
+# GitHub 规则：最后一条匹配的规则生效；owner 需为真人账号或 @org/team（不能直接写 app[bot]）。
+
+/verification/              @ismaelliang
+/fixtures/                  @ismaelliang
+/.claude/skills/verify-*/   @ismaelliang
+/tests/acceptance/          @ismaelliang
+
+# 门禁与规则文件本身必须锁定，防止顺手修改
+/.github/CODEOWNERS         @ismaelliang
+/.github/workflows/         @ismaelliang
+/.github/path-guard-policy.json @ismaelliang
+/scripts/path_guard.py      @ismaelliang

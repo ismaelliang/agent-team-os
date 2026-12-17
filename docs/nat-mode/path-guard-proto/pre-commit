@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# 本地 pre-commit 钩子模板（第一道防线：防顺手犯错，可被 --no-verify 绕过）。
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+GUARD_SCRIPT="${PATH_GUARD_SCRIPT:-$REPO_ROOT/scripts/path_guard.py}"
+POLICY_FILE="${PATH_GUARD_POLICY:-$REPO_ROOT/.github/path-guard-policy.json}"
+ROLE="${AGENT_ROLE:-}"
+BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null || echo detached)"
+
+if [[ ! -f "$GUARD_SCRIPT" || ! -f "$POLICY_FILE" ]]; then
+  echo "[pre-commit] path-guard script/policy not configured, skipping."
+  exit 0
+fi
+
+if [[ -n "$ROLE" ]]; then
+  exec python3 "$GUARD_SCRIPT" \
+    --repo "$REPO_ROOT" \
+    --policy "$POLICY_FILE" \
+    --mode actor \
+    --actor "$ROLE" \
+    --staged \
+    --codeowners "$REPO_ROOT/.github/CODEOWNERS"
+else
+  exec python3 "$GUARD_SCRIPT" \
+    --repo "$REPO_ROOT" \
+    --policy "$POLICY_FILE" \
+    --mode branch \
+    --branch "$BRANCH" \
+    --staged \
+    --codeowners "$REPO_ROOT/.github/CODEOWNERS"
+fi
