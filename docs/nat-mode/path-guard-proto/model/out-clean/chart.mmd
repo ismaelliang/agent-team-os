@@ -1,0 +1,75 @@
+---
+title: "PathGuardﬂ°°65306¶ß无文件级权限下的五道防线模型"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: 主干
+    lg1: 草稿分支
+    lg2: PR 审查中
+  }
+  class lg0 teal
+  class lg1 blue
+  class lg2 orange
+  s0: main 干净#65288;无未合改动#65289;
+  s1: 草稿分支 feat/#42; 含违规改动#65288;未开 PR#65289;
+  s2: 草稿分支 feat/#42;#65288;仅 src/#65289;
+  s3: 草稿分支 verify/#42;#65288;verifier#65289;
+  s4: PR(feat: 含门禁文件) #183; CI 待跑
+  s5: PR(feat: 仅 src/) #183; CI 待跑
+  s6: PR(feat: 含 verification/) #183; CI 待跑
+  s7: PR(verify: verifier 测试) #183; CI 待跑
+  s8: PR(feat: 含门禁文件) #183; CI 红
+  s9: PR(feat: 含 verification/) #183; CI 红
+  s10: PR(feat: 仅 src/) #183; CI 绿
+  s11: PR(verify: verifier 测试) #183; CI 绿
+  s12: PR(feat: 仅 src/) #183; 已批准
+  s13: PR(verify: verifier 测试) #183; 已批准
+  [*] --> s0
+  s0 --> s1: dev 篡改门禁脚本 or dev 偷改 verification/
+  s0 --> s2: dev 推 src/
+  s0 --> s3: verifier 推测试
+  s1 --> s2: dev 回滚违规改动
+  s1 --> s4: 开 feat PR
+  s2 --> s1: dev 篡改门禁脚本 or dev 偷改 verification/
+  s2 --> s5: 开 feat PR
+  s1 --> s6: 开 feat PR
+  s3 --> s1: dev 篡改门禁脚本 or dev 偷改 verification/
+  s3 --> s2: dev 推 src/
+  s3 --> s7: 开 verify PR
+  s4 --> s5: dev 回滚违规改动
+  s4 --> s8: CI 跑 path-guard
+  s5 --> s4: dev 篡改门禁脚本
+  s5 --> s6: dev 偷改 verification/
+  s5 --> s10: CI 跑 path-guard
+  s6 --> s5: dev 回滚违规改动
+  s6 --> s9: CI 跑 path-guard
+  s1 --> s7: 开 verify PR
+  s2 --> s7: 开 verify PR
+  s7 --> s11: CI 跑 path-guard
+  s8 --> s5: dev 回滚违规改动
+  s9 --> s5: dev 回滚违规改动
+  s10 --> s4: dev 篡改门禁脚本
+  s10 --> s6: dev 偷改 verification/
+  s10 --> s12: 人 Approve
+  s11 --> s13: 人 Approve
+  s12 --> s0: 合入 feat PR
+  s12 --> s4: dev 篡改门禁脚本
+  s12 --> s6: dev 偷改 verification/
+  s13 --> s0: 合入 verify PR
+  s12 --> s3: 合入 feat PR
+  s13 --> s1: 合入 verify PR
+  s13 --> s2: 合入 verify PR
+  class s0 teal
+  class s1 blue
+  class s2 blue
+  class s3 blue
+  class s4 orange
+  class s5 orange
+  class s6 orange
+  class s7 orange
+  class s8 orange
+  class s9 orange
+  class s10 orange
+  class s11 orange
+  class s12 orange
+  class s13 orange

@@ -1,0 +1,53 @@
+# 模板：实际启用时复制到 .github/workflows/path-guard.yml
+# 注意：不要给 dev-agent / verifier-agent 的 GitHub App 授予 Workflows: write 权限，
+# 否则它们可以在 PR 中修改本文件绕过检查。
+name: path-guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  check-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head (with history for base diff)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract trusted guard script & policy from base branch
+        run: |
+          # 从目标分支（如 main）读取脚本和策略，防止 PR 自身篡改检查逻辑
+          git show "origin/${{ github.base_ref }}:scripts/path_guard.py" > /tmp/path_guard.py
+          git show "origin/${{ github.base_ref }}:.github/path-guard-policy.json" > /tmp/path-guard-policy.json
+
+      - name: Run path-guard (actor mode - 适用于已建独立 GitHub App)
+        if: endsWith(github.event.pull_request.user.login, '[bot]')
+        run: |
+          python3 /tmp/path_guard.py \
+            --policy /tmp/path-guard-policy.json \
+            --mode actor \
+            --actor "${{ github.event.pull_request.user.login }}" \
+            --base "origin/${{ github.base_ref }}" \
+            --head HEAD \
+            --codeowners-ref "origin/${{ github.base_ref }}:.github/CODEOWNERS"
+
+      - name: Run path-guard (branch mode - L0 单账号兜底)
+        if: ${{ !endsWith(github.event.pull_request.user.login, '[bot]') }}
+        run: |
+          # 如果希望本人（人类）不受分支前缀限制，可改为直接放行或检查 actor
+          if [[ "${{ github.head_ref }}" == feat/* || "${{ github.head_ref }}" == fix/* || "${{ github.head_ref }}" == verify/* ]]; then
+            python3 /tmp/path_guard.py \
+              --policy /tmp/path-guard-policy.json \
+              --mode branch \
+              --branch "${{ github.head_ref }}" \
+              --base "origin/${{ github.base_ref }}" \
+              --head HEAD \
+              --codeowners-ref "origin/${{ github.base_ref }}:.github/CODEOWNERS"
+          else
+            echo "[path-guard] non-bot branch '${{ github.head_ref }}', skipped."
+          fi
