@@ -1,0 +1,53 @@
+---
+title: "nat-mode 人机协作流程原型"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: 原型
+    lg1: 规格
+    lg2: 开发与验证
+    lg3: 人工审核
+    lg4: 合并
+    lg5: 放弃
+  }
+  class lg0 teal
+  class lg1 blue
+  class lg2 purple
+  class lg3 orange
+  class lg4 yellow
+  class lg5 tan
+  s0: 原型探索中
+  s1: 已放弃
+  s2: 编写规格#65288;需求/架构/状态模型#65289;
+  s3: 规格待你确认
+  s4: 验证先行#65306;先写会失败的检查
+  s5: Dev 实现中
+  s6: 运行验证
+  s7: PR 待你审核#65288;证据有效#65289;
+  s8: 已合并
+  s9: PR 待你审核#65288;证据已过期#65289;
+  [*] --> s0
+  s0 --> s1: 你放弃原型
+  s0 --> s2: 你确认原型方向
+  s2 --> s3: lead 提交需求/架构/状态模型
+  s3 --> s1: 你否决规格
+  s3 --> s2: 你要求修改规格
+  s3 --> s4: 你批准规格
+  s4 --> s5: verifier 先写检查#65288;确认失败#65289;
+  s5 --> s6: dev 提交实现#65288;旧证据失效#65289;
+  s6 --> s5: verifier 验证失败#65292;打回
+  s6 --> s7: verifier 验证通过#65292;附证据
+  s7 --> s5: 你要求修改
+  s7 --> s8: 你审核通过并合并
+  s7 --> s9: dev 向已开 PR 推新提交#65288;证据失效#65289;
+  s9 --> s5: 你要求修改
+  class s0 teal
+  class s1 tan
+  class s2 blue
+  class s3 blue
+  class s4 purple
+  class s5 purple
+  class s6 purple
+  class s7 orange
+  class s8 yellow
+  class s9 orange

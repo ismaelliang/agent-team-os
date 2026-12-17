@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pele pele-state" viewBox="0 0 1517 1310" width="1517" height="1310" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_tw:var(--pele-title-weight,bold);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="state">
+<style>
+.pele {
+  --pele-bg: #ffffff;
+  --pele-fg: #1c1c1c;
+  --pele-muted: #656565;
+  --pele-line: #808080;
+  --pele-surface: #fcfcfc;
+  --pele-surface-alt: #f1f1f1;
+  --pele-border: #c9c9c9;
+}
+.pele .blue rect { fill: #c3e0ff; }
+.pele .orange rect { fill: #f0d3bf; }
+.pele .purple rect { fill: #e3d5ff; }
+.pele .yellow rect { fill: #f0dcbf; }
+.pele .teal rect { fill: #bfe3df; }
+.pele .tan rect { fill: #e5d9ce; }
+.pele .pink rect { fill: #ffcbe6; }
+.pele .breaks rect {
+  fill: #ffecee !important;
+  stroke: #e72e3b !important;
+  stroke-width: 2.5px !important;
+}
+.pele .breaks text {
+  fill: #cd2834 !important;
+}
+.pele .mayBreak rect {
+  fill: #fff3e6 !important;
+  stroke: #e8730c !important;
+  stroke-width: 2.5px !important;
+}
+.pele .mayBreak text {
+  fill: #b85a06 !important;
+}
+.pele .bugPath rect {
+  stroke: #1680f3 !important;
+  stroke-width: 2.5px !important;
+}
+.pele .repeats rect {
+  stroke: #9b35d6 !important;
+  stroke-width: 2.5px !important;
+  stroke-dasharray: 6 3;
+}
+.pele .target rect, .pele .target polygon, .pele .target circle {
+  fill: #e8f2ff !important;
+  stroke: #1680f3 !important;
+  stroke-width: 2.5px !important;
+}
+.pele .target text { fill: #0d4ea6 !important; }
+.pele .goalRoot rect, .pele .goalRoot polygon, .pele .goalRoot circle {
+  fill: #e8f2ff !important;
+  stroke: #1680f3 !important;
+  stroke-width: 2px !important;
+}
+.pele .goalRoot text { fill: #0d4ea6 !important; }
+.pele .subRoot rect, .pele .subRoot polygon, .pele .subRoot circle {
+  fill: #eef2ff !important;
+  stroke: #6366f1 !important;
+  stroke-width: 2px !important;
+}
+.pele .subRoot text { fill: #3730a3 !important; }
+.pele .termRoot rect, .pele .termRoot polygon, .pele .termRoot circle {
+  fill: #f0fdfa !important;
+  stroke: #0d9488 !important;
+  stroke-width: 2px !important;
+}
+.pele .termRoot text { fill: #115e59 !important; }
+.pele .closed rect, .pele .closed polygon, .pele .closed circle {
+  fill: #e9f7ef !important;
+  stroke: #229954 !important;
+  stroke-width: 1.5px !important;
+}
+.pele .closed text { fill: #145a32 !important; }
+.pele .folded rect, .pele .folded polygon, .pele .folded circle {
+  fill: #f3ecff !important;
+  stroke: #8b5cf6 !important;
+  stroke-width: 1.5px !important;
+}
+.pele .folded text { fill: #5b21b6 !important; }
+.pele .stub rect, .pele .stub polygon, .pele .stub circle {
+  fill: #f4f4f5 !important;
+  stroke: #71717a !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: 5 3;
+}
+.pele .stub text { fill: #52525b !important; }
+.pele .note rect, .pele .note polygon, .pele .note circle {
+  fill: #fafafa !important;
+  stroke: #d4d4d8 !important;
+  stroke-width: 1px !important;
+}
+.pele .note text { fill: #52525b !important; }
+.pele .doubtPath rect, .pele .doubtPath polygon, .pele .doubtPath circle {
+  stroke: #e72e3b !important;
+  stroke-width: 2.5px !important;
+}
+.pele .open rect, .pele .open polygon, .pele .open circle,
+.pele .axiom rect, .pele .axiom polygon, .pele .axiom circle,
+.pele .restsOn rect, .pele .restsOn polygon, .pele .restsOn circle {
+  fill: #fff3e6 !important;
+  stroke: #e8730c !important;
+  stroke-width: 2.5px !important;
+}
+.pele .open text, .pele .axiom text, .pele .restsOn text {
+  fill: #b85a06 !important;
+}
+.pele .sorry rect, .pele .sorry polygon, .pele .sorry circle,
+.pele .error rect, .pele .error polygon, .pele .error circle,
+.pele .native rect, .pele .native polygon, .pele .native circle {
+  fill: #ffecee !important;
+  stroke: #e72e3b !important;
+  stroke-width: 2.5px !important;
+}
+.pele .sorry text, .pele .error text, .pele .native text {
+  fill: #cd2834 !important;
+}
+@media (prefers-color-scheme: dark) {
+  .pele {
+    --pele-bg: #1f1f1f;
+    --pele-fg: #f5f5f5;
+    --pele-muted: #acacac;
+    --pele-line: #939393;
+    --pele-surface: #121212;
+    --pele-surface-alt: #2c2c2c;
+    --pele-border: #4e4e4e;
+  }
+  .pele .blue rect { fill: #1b3857; }
+  .pele .orange rect { fill: #573117; }
+  .pele .purple rect { fill: #3c2e57; }
+  .pele .yellow rect { fill: #573d17; }
+  .pele .teal rect { fill: #174641; }
+  .pele .tan rect { fill: #3d3127; }
+  .pele .pink rect { fill: #57233e; }
+  .pele .breaks rect {
+    fill: #2e2021 !important;
+    stroke: #cf2b35 !important;
+  }
+  .pele .breaks text {
+    fill: #ff6463 !important;
+  }
+  .pele .mayBreak rect {
+    fill: #2e2619 !important;
+    stroke: #d0700f !important;
+  }
+  .pele .mayBreak text {
+    fill: #ffa257 !important;
+  }
+  .pele .bugPath rect {
+    stroke: #116dd2 !important;
+  }
+  .pele .repeats rect {
+    stroke: #9a3fcf !important;
+  }
+  .pele .target rect, .pele .target polygon, .pele .target circle {
+    fill: #172d47 !important;
+    stroke: #4c9aff !important;
+  }
+  .pele .target text { fill: #9cc9ff !important; }
+  .pele .goalRoot rect, .pele .goalRoot polygon, .pele .goalRoot circle {
+    fill: #172d47 !important;
+    stroke: #4c9aff !important;
+  }
+  .pele .goalRoot text { fill: #9cc9ff !important; }
+  .pele .subRoot rect, .pele .subRoot polygon, .pele .subRoot circle {
+    fill: #1e1b4b !important;
+    stroke: #818cf8 !important;
+  }
+  .pele .subRoot text { fill: #c7d2fe !important; }
+  .pele .termRoot rect, .pele .termRoot polygon, .pele .termRoot circle {
+    fill: #134e4a !important;
+    stroke: #2dd4bf !important;
+  }
+  .pele .termRoot text { fill: #99f6e4 !important; }
+  .pele .closed rect, .pele .closed polygon, .pele .closed circle {
+    fill: #153323 !important;
+    stroke: #34d399 !important;
+  }
+  .pele .closed text { fill: #86efac !important; }
+  .pele .folded rect, .pele .folded polygon, .pele .folded circle {
+    fill: #2c1f4a !important;
+    stroke: #a78bfa !important;
+  }
+  .pele .folded text { fill: #ddd6fe !important; }
+  .pele .stub rect, .pele .stub polygon, .pele .stub circle {
+    fill: #27272a !important;
+    stroke: #a1a1aa !important;
+  }
+  .pele .stub text { fill: #d4d4d8 !important; }
+  .pele .note rect, .pele .note polygon, .pele .note circle {
+    fill: #262626 !important;
+    stroke: #52525b !important;
+  }
+  .pele .note text { fill: #d4d4d8 !important; }
+  .pele .doubtPath rect, .pele .doubtPath polygon, .pele .doubtPath circle {
+    stroke: #cf2b35 !important;
+  }
+  .pele .open rect, .pele .open polygon, .pele .open circle,
+  .pele .axiom rect, .pele .axiom polygon, .pele .axiom circle,
+  .pele .restsOn rect, .pele .restsOn polygon, .pele .restsOn circle {
+    fill: #2e2619 !important;
+    stroke: #d0700f !important;
+  }
+  .pele .open text, .pele .axiom text, .pele .restsOn text {
+    fill: #ffa257 !important;
+  }
+  .pele .sorry rect, .pele .sorry polygon, .pele .sorry circle,
+  .pele .error rect, .pele .error polygon, .pele .error circle,
+  .pele .native rect, .pele .native polygon, .pele .native circle {
+    fill: #2e2021 !important;
+    stroke: #cf2b35 !important;
+  }
+  .pele .sorry text, .pele .error text, .pele .native text {
+    fill: #ff6463 !important;
+  }
+}
+</style><text class="pele-title" font-weight="var(--_tw)" text-anchor="middle" xml:space="preserve"><tspan x="758.5" y="25.6">nat-mode 人机协作流程原型</tspan></text><g transform="translate(0,36)"><g class="pele-clusters"><g class="pele-cluster pele-state-composite" data-id="legend"><rect x="258.18" y="8" width="1250.78" height="151" rx="10" fill="var(--_a)" fill-opacity="0.5" stroke="var(--_b)"/><path d="M258.18,44H1508.97" fill="none" stroke="var(--_b)"/><text class="pele-cluster-label" x="883.57" y="31.6" text-anchor="middle">Legend</text></g></g><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-transition" data-id="edge0"><path d="M211.18,159L211.18,196"/><path class="pele-marker" d="M211.18,203L207.82,195L214.54,195Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge1"><path d="M203.18,247C203.18,281.5 97.11,281.5 97.11,316L97.11,562"/><path class="pele-marker" d="M97.11,569L93.75,561L100.47,561Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge2"><path d="M219.18,247C219.18,256.25 299.91,256.25 299.91,265.5L299.91,309"/><path class="pele-marker" d="M299.91,316L296.55,308L303.27,308Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge3"><path d="M216.87,378L216.87,425C216.87,430.63 287.91,430.63 287.91,436.25L287.91,440"/><path class="pele-marker" d="M287.91,447L284.55,439L291.27,439Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge4"><path d="M287.91,491C287.91,500.25 146.11,500.25 146.11,509.5L146.11,534.5C146.11,545.25 113.11,545.25 113.11,556L113.11,562"/><path class="pele-marker" d="M113.11,569L109.75,561L116.47,561Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge5"><path d="M311.91,447L311.91,437.38C311.91,431.19 382.94,431.19 382.94,425L382.94,385"/><path class="pele-marker" d="M382.94,378L386.3,386L379.58,386Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge6"><path d="M348.91,491L348.91,553"/><path class="pele-marker" d="M348.91,560L345.55,552L352.27,552Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge7"><path d="M348.91,622L348.91,684"/><path class="pele-marker" d="M348.91,691L345.55,683L352.27,683Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge8"><path d="M331.66,735L331.66,747.25C331.66,757.02 288.44,763 217.94,763C147.44,763 104.23,778.2 104.23,803L104.23,828C104.23,833.63 191.32,833.63 191.32,839.25L191.32,843"/><path class="pele-marker" d="M191.32,850L187.96,842L194.68,842Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge9"><path d="M207.32,850L207.32,840.38C207.32,834.19 294.41,834.19 294.41,828L294.41,803C294.41,785.64 304.52,775 321.03,775C337.54,775 347.66,764.74 347.66,748L347.66,742"/><path class="pele-marker" d="M347.66,735L351.02,743L344.3,743Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge10"><path d="M199.32,894L199.32,956"/><path class="pele-marker" d="M199.32,963L195.96,955L202.68,955Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge11"><path d="M315.15,963L315.15,950C315.15,922 380.35,922 380.35,894L380.35,809.25C380.35,778.63 363.66,778.63 363.66,748L363.66,742"/><path class="pele-marker" d="M363.66,735L367.02,743L360.3,743Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge12"><path d="M249.82,1007L249.82,1153C249.82,1181 330.99,1181 330.99,1209L330.99,1215"/><path class="pele-marker" d="M330.99,1222L327.63,1214L334.35,1214Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge13"><path d="M315.15,1007C315.15,1016.25 364.96,1016.25 364.96,1025.5L364.96,1084"/><path class="pele-marker" d="M364.96,1091L361.6,1083L368.32,1083Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge14"><path d="M475.8,1091L475.8,809.25C475.8,778.63 379.66,778.63 379.66,748L379.66,742"/><path class="pele-marker" d="M379.66,735L383.02,743L376.3,743Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge15"><path d="M450.12,1153L450.12,1196.5C450.12,1203.44 346.99,1203.44 346.99,1210.38L346.99,1215"/><path class="pele-marker" d="M346.99,1222L343.63,1214L350.35,1214Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="edge1"><rect x="58.11" y="336.5" width="78" height="21" rx="3" fill="var(--_bg)"/><text x="97.11" y="351.9" text-anchor="middle">你放弃原型</text></g><g class="pele-edge-label" data-id="edge2"><rect x="246.91" y="267.5" width="106" height="21" rx="3" fill="var(--_bg)"/><text x="299.91" y="282.9" text-anchor="middle">你确认原型方向</text></g><g class="pele-edge-label" data-id="edge3"><rect x="123.8" y="402" width="186.14" height="21" rx="3" fill="var(--_bg)"/><text x="216.87" y="417.4" text-anchor="middle">lead 提交需求/架构/状态模型</text></g><g class="pele-edge-label" data-id="edge4"><rect x="107.11" y="511.5" width="78" height="21" rx="3" fill="var(--_bg)"/><text x="146.11" y="526.9" text-anchor="middle">你否决规格</text></g><g class="pele-edge-label" data-id="edge5"><rect x="329.94" y="402" width="106" height="21" rx="3" fill="var(--_bg)"/><text x="382.94" y="417.4" text-anchor="middle">你要求修改规格</text></g><g class="pele-edge-label" data-id="edge6"><rect x="309.91" y="511.5" width="78" height="21" rx="3" fill="var(--_bg)"/><text x="348.91" y="526.9" text-anchor="middle">你批准规格</text></g><g class="pele-edge-label" data-id="edge7"><rect x="251.96" y="642.5" width="193.89" height="21" rx="3" fill="var(--_bg)"/><text x="348.91" y="657.9" text-anchor="middle">verifier 先写检查（确认失败）</text></g><g class="pele-edge-label" data-id="edge8"><rect x="10" y="805" width="188.46" height="21" rx="3" fill="var(--_bg)"/><text x="104.23" y="820.4" text-anchor="middle">dev 提交实现（旧证据失效）</text></g><g class="pele-edge-label" data-id="edge9"><rect x="218.46" y="805" width="151.89" height="21" rx="3" fill="var(--_bg)"/><text x="294.41" y="820.4" text-anchor="middle">verifier 验证失败，打回</text></g><g class="pele-edge-label" data-id="edge10"><rect x="116.37" y="914.5" width="165.89" height="21" rx="3" fill="var(--_bg)"/><text x="199.32" y="929.9" text-anchor="middle">verifier 验证通过，附证据</text></g><g class="pele-edge-label" data-id="edge11"><rect x="341.35" y="861.5" width="78" height="21" rx="3" fill="var(--_bg)"/><text x="380.35" y="876.9" text-anchor="middle">你要求修改</text></g><g class="pele-edge-label" data-id="edge12"><rect x="189.82" y="1111.5" width="120" height="21" rx="3" fill="var(--_bg)"/><text x="249.82" y="1126.9" text-anchor="middle">你审核通过并合并</text></g><g class="pele-edge-label" data-id="edge13"><rect x="264.11" y="1027.5" width="201.69" height="36" rx="3" fill="var(--_bg)"/><text text-anchor="middle" xml:space="preserve"><tspan x="364.96" y="1041.4">dev 向已开 PR 推新提交（证据</tspan><tspan x="364.96" y="1059.4">失效）</tspan></text></g><g class="pele-edge-label" data-id="edge14"><rect x="436.8" y="974.5" width="78" height="21" rx="3" fill="var(--_bg)"/><text x="475.8" y="989.9" text-anchor="middle">你要求修改</text></g><g class="pele-edge-label" data-id="edge15"><rect x="390.12" y="1173.5" width="120" height="21" rx="3" fill="var(--_bg)"/><text x="450.12" y="1188.9" text-anchor="middle">你审核通过并合并</text></g></g><g class="pele-nodes"><g class="pele-node pele-state teal bugPath" data-id="s0" transform="translate(211.18,225)"><rect x="-56" y="-22" width="112" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">原型探索中</text></g><g class="pele-node pele-state tan" data-id="s1" transform="translate(109.11,591)"><rect x="-40" y="-22" width="80" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">已放弃</text></g><g class="pele-node pele-state blue bugPath" data-id="s2" transform="translate(299.91,347)"><rect x="-108.45" y="-31" width="216.9" height="62" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-4.9">编写规格（需求/架构/状态</tspan><tspan x="0" y="16.1">模型）</tspan></text></g><g class="pele-node pele-state blue bugPath" data-id="s3" transform="translate(299.91,469)"><rect x="-64" y="-22" width="128" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">规格待你确认</text></g><g class="pele-node pele-state purple bugPath" data-id="s4" transform="translate(348.91,591)"><rect x="-112" y="-31" width="224" height="62" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-4.9">验证先行：先写会失败的检</tspan><tspan x="0" y="16.1">查</tspan></text></g><g class="pele-node pele-state purple bugPath" data-id="s5" transform="translate(348.91,713)"><rect x="-56.45" y="-22" width="112.9" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Dev 实现中</text></g><g class="pele-node pele-state purple bugPath" data-id="s6" transform="translate(199.32,872)"><rect x="-48" y="-22" width="96" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">运行验证</text></g><g class="pele-node pele-state orange bugPath" data-id="s7" transform="translate(257.82,985)"><rect x="-109.34" y="-22" width="218.67" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">PR 待你审核（证据有效）</text></g><g class="pele-node pele-state yellow mayBreak bugPath" data-id="s8" transform="translate(338.99,1244)"><rect x="-40" y="-22" width="80" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)" style="fill:#fff3e6;stroke:#e8730c;stroke-width:2.5px;"/><text class="pele-label" style="fill:#b85a06;" x="0" y="5.6" text-anchor="middle">已合并</text></g><g class="pele-node pele-state orange bugPath" data-id="s9" transform="translate(450.12,1122)"><rect x="-101.34" y="-31" width="202.67" height="62" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-4.9">PR 待你审核（证据已过</tspan><tspan x="0" y="16.1">期）</tspan></text></g><g class="pele-node pele-state-start" data-id="root_start" transform="translate(211.18,152)"><circle r="7" fill="var(--_l)"/></g><g class="pele-node pele-state teal" data-id="lg0" transform="translate(306.18,101.5)"><rect x="-32" y="-22" width="64" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">原型</text></g><g class="pele-node pele-state blue" data-id="lg1" transform="translate(410.18,101.5)"><rect x="-32" y="-22" width="64" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">规格</text></g><g class="pele-node pele-state purple" data-id="lg2" transform="translate(538.18,101.5)"><rect x="-56" y="-22" width="112" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">开发与验证</text></g><g class="pele-node pele-state orange" data-id="lg3" transform="translate(682.18,101.5)"><rect x="-48" y="-22" width="96" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">人工审核</text></g><g class="pele-node pele-state yellow" data-id="lg4" transform="translate(802.18,101.5)"><rect x="-32" y="-22" width="64" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">合并</text></g><g class="pele-node pele-state tan" data-id="lg5" transform="translate(906.18,101.5)"><rect x="-32" y="-22" width="64" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">放弃</text></g><g class="pele-node pele-state mayBreak" data-id="lg6" transform="translate(1096.88,101.5)"><rect x="-118.7" y="-41.5" width="237.39" height="83" rx="10" fill="var(--_s)" stroke="var(--_b)" style="fill:#fff3e6;stroke:#e8730c;stroke-width:2.5px;"/><text class="pele-label" style="fill:#b85a06;" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-15.4">Breaks</tspan><tspan x="0" y="5.6">NoMergeWithoutFreshGreen</tspan><tspan x="0" y="26.6">in some cases</tspan></text></g><g class="pele-node pele-state bugPath" data-id="lg7" transform="translate(1374.27,101.5)"><rect x="-118.7" y="-41.5" width="237.39" height="83" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-15.4">Path to the</tspan><tspan x="0" y="5.6">NoMergeWithoutFreshGreen</tspan><tspan x="0" y="26.6">bug</tspan></text></g></g></g></svg>
